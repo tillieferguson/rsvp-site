@@ -142,6 +142,11 @@ export function adminApp({ origin }) {
     <div class="legend"><span><i style="background:var(--toner);opacity:.35"></i>scans</span><span><i style="background:var(--ink)"></i>going</span></div>
   </section>
 
+  <section aria-labelledby="h-friends">
+    <h2 id="h-friends">friends link <small>text this one to friends. it's counted on its own, not as a poster</small></h2>
+    <article class="card" id="friends"></article>
+  </section>
+
   <section aria-labelledby="h-map">
     <h2 id="h-map">poster map <small>bigger dot = more scans</small></h2>
     <div id="map"></div>
@@ -321,7 +326,22 @@ function render() {
   const unpinned = DATA.posters.filter((p) => p.lat == null);
   $("dl-unpinned").hidden = !unpinned.length;
   $("dl-unpinned").textContent = "QR codes without a location (" + unpinned.length + ")";
+  renderFriends();
   renderOther();
+}
+
+function renderFriends() {
+  const f = DATA.other.find((o) => o.src === "friends") || { scans: 0, people: 0, going: 0, maybe: 0, last: null };
+  const url = ORIGIN + "/friends";
+  const copy = h("button", { type: "button", class: "solid" }, "copy link");
+  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(url); toast("link copied"); } catch { toast("couldn't copy. select the link above."); } });
+  $("friends").replaceChildren(
+    h("div", { class: "link" }, url),
+    h("div", { class: "nums" },
+      h("div", {}, h("b", {}, String(f.scans)), "visits"), h("div", {}, h("b", {}, String(f.people)), "phones"),
+      h("div", {}, h("b", {}, String(f.going)), "going"), h("div", {}, h("b", {}, String(f.maybe || 0)), "maybe")),
+    h("div", { class: "map-hint" }, ago(f.last).replace("scan", "visit")),
+    h("div", { class: "actions" }, copy));
 }
 
 function drawMap(pinned, top) {
@@ -336,7 +356,7 @@ function drawMap(pinned, top) {
 }
 
 function renderOther() {
-  const other = DATA.other.filter((o) => o.scans || o.going);
+  const other = DATA.other.filter((o) => o.src !== "friends" && (o.scans || o.going));
   $("other-wrap").hidden = !other.length;
   $("other").replaceChildren(...other.map((o) => h("tr", {}, h("td", {}, o.src ? "?p=" + o.src : "plain link (no tag)"), h("td", {}, String(o.scans)), h("td", {}, String(o.people)), h("td", {}, String(o.going)))));
 }

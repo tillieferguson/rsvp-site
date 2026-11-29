@@ -5,6 +5,7 @@ import { loginPage, adminApp } from "./admin.js";
 import { aboutPage } from "./about.js";
 
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|slackbot|whatsapp|telegram|discord|embedly|vkshare|skypeuripreview|bitlybot|curl|wget|python-requests|headless/i;
+const FRIENDS = "friends";
 const cleanSrc = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
 
 export default {
@@ -14,9 +15,10 @@ export default {
     await ensureSchema(env.DB);
 
     // ── public ──────────────────────────────────────────────
-    if (path === "/" && req.method === "GET") {
+    // /friends is the link to text to friends: same page, counted as "friends" instead of a poster.
+    if ((path === "/" || path === "/friends") && req.method === "GET") {
       const v = visitor(req);
-      const src = cleanSrc(url.searchParams.get("p"));
+      const src = path === "/friends" ? FRIENDS : cleanSrc(url.searchParams.get("p"));
       // Don't count bots, or people coming back from another page on this site (e.g. /about).
       const fromHere = (req.headers.get("Referer") || "").startsWith(url.origin + "/");
       if (!BOT.test(req.headers.get("User-Agent") || "") && !fromHere) {
@@ -153,7 +155,7 @@ async function savePoster(db, b) {
   }
   const base = slugify(name) || "poster";
   slug = base;
-  for (let i = 2; await db.prepare("SELECT 1 FROM posters WHERE slug=?").bind(slug).first(); i++) slug = `${base}-${i}`;
+  for (let i = 2; slug === FRIENDS || await db.prepare("SELECT 1 FROM posters WHERE slug=?").bind(slug).first(); i++) slug = `${base}-${i}`;
   await db.prepare("INSERT INTO posters (slug, name, place, lat, lng, notes, created) VALUES (?,?,?,?,?,?,?)")
     .bind(slug, name, place, lat, lng, notes, Date.now()).run();
   return Response.json({ ok: true, slug });
@@ -166,7 +168,7 @@ async function makeBatch(db, b) {
   if (!(count >= 1 && count <= 100)) return Response.json({ error: "Pick a number from 1 to 100." }, { status: 400 });
   const prefix = String(b.prefix || "").trim().replace(/\s+/g, " ").slice(0, 60) || "poster";
   const { results } = await db.prepare("SELECT slug, name FROM posters").all();
-  const slugs = new Set(results.map((r) => r.slug));
+  const slugs = new Set([FRIENDS, ...results.map((r) => r.slug)]);
   const re = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " (\\d+)$", "i");
   let n = 1 + Math.max(0, ...results.map((r) => Number((r.name.match(re) || [])[1] || 0)));
   const now = Date.now(), made = [], stmts = [];
