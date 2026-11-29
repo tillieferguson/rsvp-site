@@ -139,7 +139,7 @@ export function publicPage({ going, src }) {
   .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
-  .secret[hidden] { display: none; }
+  #going .kicker { max-width: calc(100% - 64px); } /* leave the top right corner to the "?" */
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
   .pitch .btn { align-self: stretch; margin-top: 8px; position: relative; z-index: 2; }
@@ -196,7 +196,7 @@ export function publicPage({ going, src }) {
   }
 </style>
 </head><body>
-<a class="secret" id="secret" href="/about" aria-label="about us" ${going ? "hidden" : ""}>${QUESTION_MARK}</a>
+<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${going ? "hidden" : ""}>
     <div class="hero">
@@ -265,7 +265,6 @@ export function publicPage({ going, src }) {
   function show(going) {
     document.getElementById("landing").hidden = going;
     document.getElementById("going").hidden = !going;
-    document.getElementById("secret").hidden = going;
     scrollTo(0, 0);
   }
   document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => rsvp(b)));
