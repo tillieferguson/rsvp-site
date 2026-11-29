@@ -9,7 +9,7 @@ import { esc } from "./util.js";
 const ABOUT = {
   heading: "about us",
   paragraphs: [
-    "lately, when there's a hard text to send, a lot of us ask a chatbot what to say.",
+    "maybe not in new york, but across the country, people are asking ai for advice on the hard texts.",
     "but asking your friends was never just about the wording. passing your phone around, arguing over one emoji, someone gasping at your draft: that's how people get close.",
     "and we're all looking for community.",
     "so let's put them together. bring the text you're scared to send. help a stranger with theirs. leave with your message sent and a few new friends.",
