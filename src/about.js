@@ -30,13 +30,13 @@ export function aboutPage() {
 <meta name="theme-color" content="#7a9a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --tape: rgba(220,216,200,.75);
-    --display: "Archivo Black", Impact, Haettenschweiler, sans-serif;
-    --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
-    --type: "Courier Prime", "Courier New", ui-monospace, monospace;
+    --display: "Special Elite", "Courier New", monospace;
+    --serif: "Special Elite", "Courier New", monospace;
+    --type: "Special Elite", "Courier New", monospace;
     --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
@@ -53,10 +53,10 @@ export function aboutPage() {
   }
   main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
   h1 { margin: 0 0 10px; background: var(--ink); color: var(--slip); padding: 4px 12px 8px; transform: rotate(-2deg);
-       font: 400 clamp(34px, 10vw, 56px)/1 var(--display); text-transform: uppercase; letter-spacing: -.03em;
+       font: 400 clamp(34px, 10vw, 56px)/1 var(--display); text-transform: uppercase; letter-spacing: 0;
        box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
   .sticker { position: relative; margin: 0; max-width: 100%; background: var(--slip); padding: 10px 14px;
-             font: 400 clamp(15px, 4vw, 18px)/1.4 "Special Elite", var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
+             font: 400 clamp(15px, 4vw, 18px)/1.4 var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
   .sticker:nth-of-type(odd) { transform: rotate(-1deg); }
   .sticker:nth-of-type(even) { transform: rotate(1deg); align-self: flex-end; }
   .sticker:first-of-type::before { content: ""; position: absolute; top: -10px; left: 24px; width: 62px; height: 20px;

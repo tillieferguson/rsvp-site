@@ -66,14 +66,13 @@ export function publicPage({ going, src }) {
 <meta name="theme-color" content="#7a9a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
-    --display: "Archivo Black", Impact, Haettenschweiler, sans-serif;
-    --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
-    --type: "Courier Prime", "Courier New", ui-monospace, monospace;
-    --typewriter: "Special Elite", "Courier Prime", "Courier New", monospace; /* the description notes */
+    --display: "Special Elite", "Courier New", monospace;
+    --serif: "Special Elite", "Courier New", monospace;
+    --type: "Special Elite", "Courier New", monospace;
     --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
@@ -102,14 +101,14 @@ export function publicPage({ going, src }) {
 
   .title { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-transform: uppercase; }
   .title .w { display: inline-block; white-space: nowrap; background: var(--slip); color: var(--ink);
-              padding: 2px 10px 5px; font: 400 clamp(16px, 5.4vw, 38px)/.98 var(--display);
-              letter-spacing: -.03em; box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
+              padding: 2px 10px 5px; font: 400 clamp(22px, 7.6vw, 38px)/.98 var(--display);
+              letter-spacing: 0; box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
   .title .w1 { transform: rotate(-2deg); }
-  .title .w2 { font-family: var(--serif); font-style: italic; letter-spacing: 0; text-transform: none;
+  .title .w2 { font-family: var(--serif); font-style: normal; letter-spacing: 0; text-transform: none;
                margin-left: 18%; transform: rotate(1.4deg); }
   .title .w3 { background: var(--ink); color: var(--slip); margin-left: 8%; transform: rotate(-3deg); }
   .title .w4 { transform: rotate(2deg); }
-  .tag { margin: 0; width: fit-content; max-width: 100%; font-style: italic; background: var(--slip); align-self: flex-start;
+  .tag { margin: 0; width: fit-content; max-width: 100%; font-style: normal; background: var(--slip); align-self: flex-start;
          font-size: clamp(12px, 3.5vw, 17px); padding: 3px 9px; transform: rotate(-1deg); box-shadow: 2px 2px 0 rgba(0,0,0,.18); }
   .grass { align-self: center; width: min(230px, 86%); margin: 6px auto 2px; display: grid; place-items: center;
            padding: 30px 26px; text-align: center; background: var(--slip); color: var(--ink);
@@ -119,6 +118,7 @@ export function publicPage({ going, src }) {
 
   /* phone-only picture grid and pair (hidden on desktop) */
   .pair, .mob { display: none; }
+  .dated { align-self: flex-start; }
   .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
   /* the pitch: a stack of stickers */
@@ -128,11 +128,10 @@ export function publicPage({ going, src }) {
              padding: 8px 13px; font: 400 clamp(14px, 3.8vw, 17px)/1.32 var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
   .sticker:nth-of-type(odd)  { transform: rotate(-1.1deg); align-self: flex-start; }
   .sticker:nth-of-type(even) { transform: rotate(1deg);   align-self: flex-end; }
-  .sticker:not(.lead):not(.pull) { font-family: var(--typewriter); }
   .sticker.lead { align-self: flex-start; transform: rotate(-1.4deg); padding: 8px 14px;
-                  font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+                  font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: 0; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
-                  font-family: var(--serif); font-style: italic; font-size: clamp(16px, 4.4vw, 22px); }
+                  font-family: var(--serif); font-style: normal; font-size: clamp(16px, 4.4vw, 22px); }
   /* the hidden "?": a yellow clip-art question mark in the top right corner; opens /about */
   .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
             top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
@@ -176,7 +175,7 @@ export function publicPage({ going, src }) {
     .sticker.q { max-width: 80%; }
     .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
     .mob { display: block; }
-    .dated { position: relative; display: flex; }
+    .dated { position: relative; display: flex; align-self: stretch; }
     .dated .slip { position: relative; z-index: 2; }
     .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
     .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
