@@ -4,14 +4,15 @@ import { esc } from "./util.js";
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
 //  "is the grass actually brown on both sides of the fence?".
-//  REPLACE THESE WORDS with your own. Each paragraph becomes one sticker.
+//  Each paragraph becomes one sticker.
 // ─────────────────────────────────────────────────────────────
 const ABOUT = {
   heading: "about us",
   paragraphs: [
-    "we're the people behind communication support night.",
-    "we think the hardest part of most conversations is the first text, so we made a night for writing it together, with strangers who have no stake in how it goes.",
-    "this is a placeholder. tell us who you are, why you started this, and how to reach you.",
+    "lately, when there's a hard text to send, a lot of us ask a chatbot what to say.",
+    "but asking your friends was never just about the wording. passing your phone around, arguing over one emoji, someone gasping at your draft: that's how people get close.",
+    "and we're all looking for community.",
+    "so let's put them together. bring the text you're scared to send. help a stranger with theirs. leave with your message sent and a few new friends.",
   ],
   // Optional: links shown as buttons, e.g. { label: "instagram", href: "https://instagram.com/…" }
   links: [],
