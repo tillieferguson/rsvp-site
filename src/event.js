@@ -9,5 +9,5 @@ export const EVENT = {
   end: "2027-01-14T23:30:00",
   timezone: "America/New_York",             // IANA zone, e.g. America/Los_Angeles
   where: "brooklyn · location tbd",
-  details: "",                              // optional extra line on the "you're going" note and in the calendar
+  details: "free.",                            // optional extra line on the "you're going" note and in the calendar
 };
