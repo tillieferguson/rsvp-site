@@ -242,7 +242,7 @@ export function publicPage({ status, src }) {
       <div class="answer">
         <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
         <button class="btn rsvp" type="button" data-status="maybe">maybe</button>
-        <p class="count-note" id="count-note">we're using this to keep count. no names, no sign-up, and you can change your answer anytime.</p>
+        <p class="count-note" id="count-note">(we're using this to keep count btw, not tracking you)</p>
       </div>
       <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
     </div>
@@ -259,7 +259,7 @@ export function publicPage({ status, src }) {
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
       </div>
       <div class="change">
-        <p class="count-note">we're using this to keep count. changed your mind?</p>
+        <p class="count-note">changed your mind?</p>
         <button class="btn" type="button" id="now-going" ${status === "maybe" ? "" : "hidden"}>actually, i'm in</button>
         <button class="btn" type="button" id="never-mind">never mind, i can't come</button>
         <button class="btn back" type="button" id="see-invite">← back to the invite</button>
@@ -295,7 +295,7 @@ export function publicPage({ status, src }) {
     const b = e.currentTarget; b.disabled = true; b.textContent = "…";
     try {
       await post("/rsvp/cancel", {});
-      $("count-note").textContent = "no worries, you're off the count. change your mind? tap a button.";
+      $("count-note").textContent = "ok, you're off the list";
       show(null);
     } catch { b.textContent = "try again"; }
     b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
