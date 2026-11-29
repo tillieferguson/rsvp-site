@@ -48,7 +48,8 @@ export function adminApp({ origin }) {
 <style>${BASE_CSS}
   main { max-width:1080px; margin:0 auto; display:grid; gap:36px; }
   header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:3px solid var(--rule); padding-bottom:12px; }
-  header h1 { font-size:clamp(44px, 9vw, 72px); }
+  header > div { min-width:0; }
+  header h1 { font-size:clamp(30px, 9vw, 72px); overflow-wrap:anywhere; }
   .sub { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--toner); }
   section { display:grid; gap:14px; min-width:0; }
   section > h2 { font-size:30px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
@@ -98,6 +99,12 @@ export function adminApp({ origin }) {
   form.add { background:var(--slip); padding:18px; display:grid; gap:14px; border:2px solid var(--ink); }
   form.add .row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
   @media (max-width:560px) { form.add .row { grid-template-columns:1fr; } }
+  form.add .num { max-width:140px; }
+  #scan-dialog video { width:100%; aspect-ratio:1; object-fit:cover; background:var(--ink); display:block; }
+  .scan-frame { position:relative; }
+  .scan-frame::after { content:""; position:absolute; inset:18%; border:3px dashed var(--paper); pointer-events:none; }
+  .scan-status { margin:0; font-weight:700; }
+  .card.unpinned { outline:2px dashed var(--ink); outline-offset:-2px; }
   .pinstate { font-size:14px; }
   .pinstate b { color:var(--good); }
   .err { margin:0; font-weight:700; }
@@ -145,8 +152,11 @@ export function adminApp({ origin }) {
     <h2 id="h-posters">posters <small id="poster-count"></small></h2>
     <div class="tools">
       <button class="solid" id="add-toggle" type="button">+ add a poster spot</button>
+      <button id="batch-toggle" type="button">+ batch of QR codes</button>
+      <button class="solid" id="scan-open" type="button">scan a poster to pin it</button>
+      <button id="dl-unpinned" type="button" hidden></button>
       <label for="sort" style="display:flex;align-items:center;gap:8px;font-weight:400">sort
-        <select id="sort"><option value="scans">most scans</option><option value="rate">best RSVP rate</option><option value="new">newest</option><option value="name">name</option></select>
+        <select id="sort"><option value="scans">most scans</option><option value="rate">best RSVP rate</option><option value="new">newest</option><option value="name">name</option><option value="unpinned">needs a location</option></select>
       </label>
     </div>
 
@@ -166,6 +176,20 @@ export function adminApp({ origin }) {
       <div class="tools">
         <button class="solid" type="submit" id="f-save">save & get QR code</button>
         <button type="button" id="f-cancel">cancel</button>
+      </div>
+    </form>
+
+    <form class="add" id="batch" hidden>
+      <p style="margin:0">make a stack of QR codes now, put the posters up wherever they fit, then at each spot open this page on your phone and tap <b>scan a poster to pin it</b>.</p>
+      <div class="row">
+        <label for="b-count">how many<input id="b-count" class="num" type="number" min="1" max="100" value="10" required inputmode="numeric"></label>
+        <label for="b-prefix">name them<input id="b-prefix" maxlength="60" value="poster" placeholder="poster"></label>
+      </div>
+      <p class="map-hint" id="b-preview"></p>
+      <p class="err" id="b-err" role="alert" hidden></p>
+      <div class="tools">
+        <button class="solid" type="submit" id="b-save">make QR codes</button>
+        <button type="button" id="b-cancel">cancel</button>
       </div>
     </form>
 
@@ -193,7 +217,39 @@ export function adminApp({ origin }) {
   </div>
 </dialog>
 
+<dialog id="scan-dialog" aria-labelledby="scan-title">
+  <div style="display:grid;gap:12px">
+    <h2 id="scan-title" style="font-size:30px">scan a poster</h2>
+    <div class="scan-frame" id="scan-frame"><video id="scan-video" playsinline muted></video></div>
+    <p class="scan-status" id="scan-status" role="status">point the camera at the poster's QR code.</p>
+    <p class="map-hint" id="scan-gps">finding your location…</p>
+    <form id="scan-confirm" hidden style="display:grid;gap:10px">
+      <label for="scan-place">where exactly (optional)<input id="scan-place" maxlength="160" placeholder="e.g. lamppost outside the laundromat"></label>
+      <button class="solid" type="submit" id="scan-save">pin it here</button>
+    </form>
+    <div class="actions">
+      <button type="button" id="scan-again" hidden>scan the next one</button>
+      <button type="button" id="scan-close">done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="many-dialog" aria-labelledby="many-title">
+  <div style="display:grid;gap:12px">
+    <h2 id="many-title" style="font-size:30px"></h2>
+    <p style="margin:0" id="many-sub"></p>
+    <div class="actions">
+      <button class="solid" type="button" id="many-zip">download all (zip of PNGs)</button>
+      <button type="button" id="many-print">print sheet</button>
+      <button type="button" id="many-close">close</button>
+    </div>
+    <p class="map-hint">each code has its name printed under it, so you can tell which is which when you pin it later. test-scan one before you print a stack.</p>
+  </div>
+</dialog>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const ORIGIN = ${JSON.stringify(origin).replace(/</g, "\\u003c")};
@@ -253,7 +309,9 @@ function render() {
 
   const sort = $("sort").value;
   const rate = (p) => p.people ? p.going / p.people : -1;
-  const ps = [...DATA.posters].sort((a, b) => sort === "scans" ? b.scans - a.scans : sort === "rate" ? rate(b) - rate(a) : sort === "new" ? b.created - a.created : a.name.localeCompare(b.name));
+  const ps = [...DATA.posters].sort((a, b) => sort === "scans" ? b.scans - a.scans : sort === "rate" ? rate(b) - rate(a) : sort === "new" ? b.created - a.created
+    : sort === "unpinned" ? (a.lat == null) === (b.lat == null) ? a.created - b.created : a.lat == null ? -1 : 1
+    : a.name.localeCompare(b.name, undefined, { numeric: true }));
   const top = Math.max(1, ...ps.map((p) => p.scans));
   $("poster-count").textContent = ps.length ? ps.length + (ps.length === 1 ? " spot" : " spots") : "";
   $("posters").replaceChildren(...(ps.length ? ps.map((p) => card(p, top)) : [h("div", { class: "empty" },
@@ -262,6 +320,9 @@ function render() {
   const pinned = DATA.posters.filter((p) => p.lat != null && p.lng != null);
   if (map) drawMap(pinned, top);
   $("map-hint").textContent = pinned.length ? "tap the map while adding a poster to drop its pin." : "no pins yet. add a poster spot with your location, or tap the map while adding one.";
+  const unpinned = DATA.posters.filter((p) => p.lat == null);
+  $("dl-unpinned").hidden = !unpinned.length;
+  $("dl-unpinned").textContent = "QR codes without a location (" + unpinned.length + ")";
   renderOther();
 }
 
@@ -289,7 +350,7 @@ function card(p, top) {
     if (!armed) { armed = true; del.textContent = "tap again to delete"; setTimeout(() => { armed = false; del.textContent = "delete"; }, 3000); return; }
     await fetch("/admin/api/posters/" + p.slug, { method: "DELETE" }); toast("deleted " + p.name); load();
   });
-  return h("article", { class: "card" },
+  return h("article", { class: "card" + (p.lat == null ? " unpinned" : "") },
     h("h3", {}, p.name),
     p.place ? h("p", { class: "place" }, p.place) : null,
     h("div", { class: "nums" },
@@ -300,7 +361,8 @@ function card(p, top) {
     p.notes ? h("p", { class: "notes" }, p.notes) : null,
     h("div", { class: "link" }, posterUrl(p.slug)),
     h("div", { class: "actions" },
-      h("button", { type: "button", class: "solid", onclick: () => showQR(p) }, "QR code"),
+      p.lat == null ? h("button", { type: "button", class: "solid", onclick: (e) => pinHere(p, e.currentTarget) }, "pin here now") : null,
+      h("button", { type: "button", class: p.lat == null ? "" : "solid", onclick: () => showQR(p) }, "QR code"),
       h("button", { type: "button", onclick: () => openForm(p) }, "edit"),
       p.lat != null && map ? h("button", { type: "button", onclick: () => { map.setView([p.lat, p.lng], 17); $("map").scrollIntoView({ behavior: "smooth", block: "center" }); } }, "show on map") : null,
       del));
@@ -308,6 +370,7 @@ function card(p, top) {
 
 // ── add / edit ──
 function openForm(p) {
+  $("batch").hidden = true; $("batch-toggle").hidden = false;
   $("add").hidden = false; $("add-toggle").hidden = true; $("f-err").hidden = true;
   $("f-slug").value = p?.slug || ""; $("f-name").value = p?.name || ""; $("f-place").value = p?.place || ""; $("f-notes").value = p?.notes || "";
   $("f-save").textContent = p ? "save changes" : "save & get QR code";
@@ -341,9 +404,181 @@ $("add").addEventListener("submit", async (e) => {
 $("sort").addEventListener("change", render);
 $("refresh").addEventListener("click", load);
 
+// ── batch: make many codes now, pin each spot later ──
+function locate() {
+  return new Promise((ok, fail) => navigator.geolocation
+    ? navigator.geolocation.getCurrentPosition((pos) => ok(pos.coords), fail, { enableHighAccuracy: true, timeout: 15000 })
+    : fail(new Error("no geolocation")));
+}
+async function pinHere(p, btn) {
+  btn.disabled = true; btn.textContent = "finding you…";
+  try {
+    const c = await locate();
+    const body = { slug: p.slug, name: p.name, place: p.place, notes: p.notes, lat: +c.latitude.toFixed(6), lng: +c.longitude.toFixed(6) };
+    const r = await fetch("/admin/api/posters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error("save");
+    map?.setView([body.lat, body.lng], 17);
+    toast("pinned " + p.name + (c.accuracy > 60 ? " (rough: within " + Math.round(c.accuracy) + "m)" : ""));
+    load();
+  } catch (e) {
+    toast(e.message === "save" ? "couldn't save. try again." : "couldn't get your location. use edit and tap the map instead.");
+    btn.disabled = false; btn.textContent = "pin here now";
+  }
+}
+function batchPreview() {
+  const n = Math.max(1, Math.min(100, Math.floor(+$("b-count").value) || 1)), name = $("b-prefix").value.trim() || "poster";
+  $("b-preview").textContent = "you'll get " + n + (n === 1 ? " code" : " codes") + ", named like “" + name + " 1”, “" + name + " 2”. numbering continues if you've made some before.";
+}
+$("batch-toggle").addEventListener("click", () => { closeForm(); $("batch").hidden = false; $("batch-toggle").hidden = true; $("b-err").hidden = true; batchPreview(); $("b-count").focus(); });
+$("b-cancel").addEventListener("click", () => { $("batch").hidden = true; $("batch-toggle").hidden = false; });
+$("b-count").addEventListener("input", batchPreview); $("b-prefix").addEventListener("input", batchPreview);
+$("batch").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("b-save").disabled = true;
+  const r = await fetch("/admin/api/posters/batch", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ count: +$("b-count").value, prefix: $("b-prefix").value }) });
+  const out = await r.json().catch(() => ({}));
+  $("b-save").disabled = false;
+  if (!r.ok) { $("b-err").textContent = out.error || "couldn't make them. try again."; $("b-err").hidden = false; return; }
+  $("batch").hidden = true; $("batch-toggle").hidden = false;
+  await load();
+  showMany(out.slugs.map((s) => DATA.posters.find((p) => p.slug === s)).filter(Boolean), "made " + out.slugs.length + " QR codes");
+});
+$("dl-unpinned").addEventListener("click", () => {
+  const ps = DATA.posters.filter((p) => p.lat == null).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  showMany(ps, ps.length + " codes without a location");
+});
+
+// ── scan a poster's QR code with the phone camera, then pin it where you're standing ──
+const scan = { stream: null, raf: 0, watch: null, here: null, poster: null, detector: null };
+const scanStatus = (t) => { $("scan-status").textContent = t; };
+function slugFromCode(text) {
+  try { const u = new URL(text, ORIGIN); const s = u.searchParams.get("p"); return s ? s.toLowerCase() : null; } catch { return null; }
+}
+async function scanStart() {
+  scan.poster = null; $("scan-confirm").hidden = true; $("scan-again").hidden = true; $("scan-frame").hidden = false;
+  $("scan-place").value = "";
+  scanStatus("point the camera at the poster's QR code.");
+  if (!navigator.mediaDevices?.getUserMedia) return scanStatus("this browser can't use the camera. use the poster's card and tap pin here now.");
+  try {
+    scan.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  } catch { return scanStatus("camera blocked. allow camera access for this site in your browser settings, then try again."); }
+  const v = $("scan-video"); v.srcObject = scan.stream; await v.play().catch(() => {});
+  if (!scan.detector && "BarcodeDetector" in window) { try { scan.detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch {} }
+  const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+  let busy = false;
+  const tick = async () => {
+    scan.raf = requestAnimationFrame(tick);
+    if (busy || v.readyState < 2 || !v.videoWidth) return;
+    busy = true;
+    try {
+      let text = null;
+      if (scan.detector) { const r = await scan.detector.detect(v); text = r[0]?.rawValue || null; }
+      else if (window.jsQR) {
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        x.drawImage(v, 0, 0, c.width, c.height);
+        text = jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "dontInvert" })?.data || null;
+      } else { scanStatus("the QR reader didn't load. refresh and try again."); }
+      if (text) found(text);
+    } catch {}
+    busy = false;
+  };
+  tick();
+}
+function scanStopCamera() {
+  cancelAnimationFrame(scan.raf);
+  scan.stream?.getTracks().forEach((t) => t.stop()); scan.stream = null;
+}
+function found(text) {
+  const slug = slugFromCode(text);
+  const p = slug && DATA.posters.find((q) => q.slug === slug);
+  if (!p) { scanStatus(slug ? "that code isn't one of your poster spots." : "that QR code isn't from this site."); return; }
+  scanStopCamera(); navigator.vibrate?.(60);
+  scan.poster = p; $("scan-frame").hidden = true;
+  scanStatus(p.name + (p.lat != null ? " is already pinned. pinning again moves it here." : ". pin it where you're standing?"));
+  $("scan-place").value = p.place || ""; $("scan-save").textContent = "pin " + p.name + " here";
+  $("scan-confirm").hidden = false; $("scan-save").focus();
+}
+function gpsText() {
+  const g = scan.here;
+  $("scan-gps").textContent = !g ? "finding your location…"
+    : g.error ? "couldn't get your location: allow location for this site, then try again."
+    : "location found" + (g.accuracy > 60 ? " (rough: within " + Math.round(g.accuracy) + "m, it sharpens if you wait a few seconds)" : " (within " + Math.round(g.accuracy) + "m)");
+}
+$("scan-open").addEventListener("click", () => {
+  scan.here = null; gpsText();
+  if (navigator.geolocation) scan.watch = navigator.geolocation.watchPosition(
+    (pos) => { scan.here = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }; gpsText(); },
+    () => { if (!scan.here) { scan.here = { error: true }; gpsText(); } },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  else { scan.here = { error: true }; gpsText(); }
+  $("scan-dialog").showModal(); scanStart();
+});
+$("scan-confirm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const p = scan.poster, g = scan.here;
+  if (!p) return;
+  if (!g || g.error) return toast("no location yet. wait a moment, or allow location for this site.");
+  $("scan-save").disabled = true;
+  const body = { slug: p.slug, name: p.name, place: $("scan-place").value, notes: p.notes, lat: +g.lat.toFixed(6), lng: +g.lng.toFixed(6) };
+  const r = await fetch("/admin/api/posters", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  $("scan-save").disabled = false;
+  if (!r?.ok) return toast("couldn't save. check your connection and try again.");
+  scanStatus("pinned " + p.name + ".");
+  $("scan-confirm").hidden = true; $("scan-again").hidden = false; $("scan-again").focus();
+  await load();
+});
+$("scan-again").addEventListener("click", scanStart);
+function scanClose() {
+  scanStopCamera();
+  if (scan.watch != null) { navigator.geolocation.clearWatch(scan.watch); scan.watch = null; }
+}
+$("scan-close").addEventListener("click", () => $("scan-dialog").close());
+$("scan-dialog").addEventListener("close", scanClose);
+
+let many = [];
+function showMany(ps, title) {
+  if (!window.qrcode) return toast("QR maker didn't load. refresh and try again.");
+  many = ps; $("many-title").textContent = title;
+  $("many-sub").textContent = ps.length ? ps[0].name + (ps.length > 1 ? " to " + ps[ps.length - 1].name : "") : "";
+  $("many-dialog").showModal();
+}
+$("many-close").addEventListener("click", () => $("many-dialog").close());
+$("many-zip").addEventListener("click", async () => {
+  if (!window.JSZip) return toast("zip maker didn't load. use print sheet instead.");
+  const btn = $("many-zip"); btn.disabled = true; btn.textContent = "making zip…";
+  try {
+    const zip = new JSZip();
+    for (const p of many) zip.file("qr-" + p.slug + ".png", await qrPng(p));
+    save(await zip.generateAsync({ type: "blob" }), "qr-codes.zip");
+  } catch { toast("couldn't make the zip. try print sheet."); }
+  btn.disabled = false; btn.textContent = "download all (zip of PNGs)";
+});
+$("many-print").addEventListener("click", () => {
+  const w = window.open("", "_blank");
+  if (!w) return toast("allow pop-ups for this page to print.");
+  const doc = w.document;
+  doc.title = "QR codes";
+  const style = doc.createElement("style");
+  style.textContent = "body{margin:0;font-family:'Courier New',monospace}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;padding:10mm}"
+    + ".code{break-inside:avoid;text-align:center;border:1px dashed #999;padding:4mm}.code svg{width:100%;height:auto;display:block}"
+    + ".code b{display:block;font-size:14pt;margin-top:2mm}.code small{font-size:7pt;word-break:break-all}@page{margin:8mm}";
+  doc.head.append(style);
+  const sheet = doc.createElement("div"); sheet.className = "sheet";
+  for (const p of many) {
+    const cell = doc.createElement("div"); cell.className = "code";
+    cell.innerHTML = qrSvg(posterUrl(p.slug)); // generated locally from our own URL
+    const b = doc.createElement("b"); b.textContent = p.name;
+    const sm = doc.createElement("small"); sm.textContent = posterUrl(p.slug);
+    cell.append(b, sm); sheet.append(cell);
+  }
+  doc.body.append(sheet);
+  setTimeout(() => w.print(), 300);
+});
+
 // ── QR ──
 let current = null;
-function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 4, scalable: true }); }
+function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true }); } // margin is in px here: 40px = 4 squares of white border
 function showQR(p) {
   if (!window.qrcode) return toast("QR maker didn't load. refresh and try again.");
   current = p; const url = posterUrl(p.slug);
@@ -353,13 +588,20 @@ function showQR(p) {
 }
 function save(blob, name) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 $("qr-svg").addEventListener("click", () => save(new Blob([qrSvg(posterUrl(current.slug))], { type: "image/svg+xml" }), "qr-" + current.slug + ".svg"));
-$("qr-png").addEventListener("click", () => {
-  const img = new Image(); const svg = qrSvg(posterUrl(current.slug));
-  img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 1200; const x = c.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 1200); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 1200, 1200);
-    c.toBlob((b) => save(b, "qr-" + current.slug + ".png")); };
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg width="1200" height="1200" '));
-});
+// 1200px QR code with the spot's name printed underneath.
+function qrPng(p) {
+  return new Promise((ok, fail) => {
+    const img = new Image(); const svg = qrSvg(posterUrl(p.slug));
+    img.onload = () => { const c = document.createElement("canvas"); c.width = 1200; c.height = 1360; const x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 1360); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 1200, 1200);
+      x.fillStyle = "#121212"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "bold 72px 'Courier New', monospace";
+      x.fillText(p.name, 600, 1250, 1120);
+      c.toBlob((b) => b ? ok(b) : fail(new Error("png"))); };
+    img.onerror = fail;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg width="1200" height="1200" '));
+  });
+}
+$("qr-png").addEventListener("click", async () => { try { save(await qrPng(current), "qr-" + current.slug + ".png"); } catch { toast("couldn't make the PNG. try SVG."); } });
 $("qr-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(posterUrl(current.slug)); toast("link copied"); } catch { toast("couldn't copy. select the link above."); } });
 $("qr-close").addEventListener("click", () => $("qr-dialog").close());
 

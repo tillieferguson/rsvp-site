@@ -66,6 +66,7 @@ export default {
       if (path === "/admin") return new Response(adminApp({ origin: url.origin }), { headers: htmlHeaders });
       if (path === "/admin/api/data" && req.method === "GET") return Response.json(await dashboard(env.DB));
       if (path === "/admin/api/posters" && req.method === "POST") return savePoster(env.DB, await req.json().catch(() => ({})));
+      if (path === "/admin/api/posters/batch" && req.method === "POST") return makeBatch(env.DB, await req.json().catch(() => ({})));
       const m = path.match(/^\/admin\/api\/posters\/([a-z0-9-]{1,40})$/);
       if (m && req.method === "DELETE") {
         await env.DB.prepare("DELETE FROM posters WHERE slug = ?").bind(m[1]).run();
@@ -138,6 +139,30 @@ async function savePoster(db, b) {
   await db.prepare("INSERT INTO posters (slug, name, place, lat, lng, notes, created) VALUES (?,?,?,?,?,?,?)")
     .bind(slug, name, place, lat, lng, notes, Date.now()).run();
   return Response.json({ ok: true, slug });
+}
+
+// Make several numbered poster spots at once ("poster 1", "poster 2", …) with no location yet.
+// Numbering continues from the highest existing number for the same name.
+async function makeBatch(db, b) {
+  const count = Math.floor(Number(b.count));
+  if (!(count >= 1 && count <= 100)) return Response.json({ error: "Pick a number from 1 to 100." }, { status: 400 });
+  const prefix = String(b.prefix || "").trim().replace(/\s+/g, " ").slice(0, 60) || "poster";
+  const { results } = await db.prepare("SELECT slug, name FROM posters").all();
+  const slugs = new Set(results.map((r) => r.slug));
+  const re = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " (\\d+)$", "i");
+  let n = 1 + Math.max(0, ...results.map((r) => Number((r.name.match(re) || [])[1] || 0)));
+  const now = Date.now(), made = [], stmts = [];
+  for (let i = 0; i < count; i++, n++) {
+    const name = `${prefix} ${n}`;
+    const base = slugify(name) || "poster";
+    let slug = base;
+    for (let k = 2; slugs.has(slug); k++) slug = `${base}-${k}`;
+    slugs.add(slug); made.push(slug);
+    stmts.push(db.prepare("INSERT INTO posters (slug, name, place, lat, lng, notes, created) VALUES (?,?,?,?,?,?,?)")
+      .bind(slug, name, "", null, null, "", now + i));
+  }
+  await db.batch(stmts);
+  return Response.json({ ok: true, slugs: made });
 }
 
 // ── cookies & auth ──────────────────────────────────────────
