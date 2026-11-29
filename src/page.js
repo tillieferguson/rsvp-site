@@ -66,13 +66,14 @@ export function publicPage({ going, src }) {
 <meta name="theme-color" content="#7a9a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
     --display: "Archivo Black", Impact, Haettenschweiler, sans-serif;
     --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
     --type: "Courier Prime", "Courier New", ui-monospace, monospace;
+    --typewriter: "Special Elite", "Courier Prime", "Courier New", monospace; /* the description notes */
     --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
@@ -127,6 +128,7 @@ export function publicPage({ going, src }) {
              padding: 8px 13px; font: 400 clamp(14px, 3.8vw, 17px)/1.32 var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
   .sticker:nth-of-type(odd)  { transform: rotate(-1.1deg); align-self: flex-start; }
   .sticker:nth-of-type(even) { transform: rotate(1deg);   align-self: flex-end; }
+  .sticker:not(.lead):not(.pull) { font-family: var(--typewriter); }
   .sticker.lead { align-self: flex-start; transform: rotate(-1.4deg); padding: 8px 14px;
                   font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;

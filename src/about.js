@@ -30,7 +30,7 @@ export function aboutPage() {
 <meta name="theme-color" content="#7a9a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --tape: rgba(220,216,200,.75);
@@ -56,7 +56,7 @@ export function aboutPage() {
        font: 400 clamp(34px, 10vw, 56px)/1 var(--display); text-transform: uppercase; letter-spacing: -.03em;
        box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
   .sticker { position: relative; margin: 0; max-width: 100%; background: var(--slip); padding: 10px 14px;
-             font: 400 clamp(15px, 4vw, 18px)/1.4 var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
+             font: 400 clamp(15px, 4vw, 18px)/1.4 "Special Elite", var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
   .sticker:nth-of-type(odd) { transform: rotate(-1deg); }
   .sticker:nth-of-type(even) { transform: rotate(1deg); align-self: flex-end; }
   .sticker:first-of-type::before { content: ""; position: absolute; top: -10px; left: 24px; width: 62px; height: 20px;
