@@ -9,7 +9,7 @@ import { esc } from "./util.js";
 const ABOUT = {
   heading: "about us",
   paragraphs: [
-    "we're two brooklyn gay girls, and we're feeling our souls depleted as the world is drained of human connection.",
+    "we're a few brooklyn gay girls, and we're feeling our souls depleted as the world is drained of human connection.",
     "maybe not in new york, but across the country, people are asking ai for relationship advice: who to trust, how to say sorry, whether to text them back. the core human questions.",
     "you don't need an ai yes man. you need someone to tell you when your story isn't quite lining up. a reality check.",
     "or sometimes, yes, a yes man. but a stranger human yes man feels a whole lot better for the soul.",
