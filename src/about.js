@@ -10,7 +10,9 @@ const ABOUT = {
   heading: "about us",
   paragraphs: [
     "maybe not in new york, but across the country, people are asking ai for relationship advice: who to trust, how to say sorry, whether to text them back. the core human questions.",
-    "but asking your friends was never just about the wording. passing your phone around, arguing over one emoji, someone gasping at your draft: that's how people get close.",
+    "you don't need an ai yes man. you need someone to tell you when your story isn't quite lining up. a reality check.",
+    "or sometimes, yes, a yes man. but a stranger human yes man feels a whole lot better for the soul.",
+    "and asking each other was never just about getting an answer. passing your phone around, arguing over one emoji, someone gasping at your draft: that's how people get close.",
     "and we're all looking for community.",
     "so let's put them together. bring the text you're scared to send. help a stranger with theirs. leave with your message sent and a few new friends.",
   ],
