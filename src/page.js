@@ -32,8 +32,9 @@ const COLLAGE = [
   { img: "scissors", w: "clamp(84px,13vw,160px)",  l: "60%", t: "64%", r: 8 },
   { img: "fight",    w: "clamp(110px,17vw,200px)", l: "2%",  t: "70%", r: 2 },
 ];
-// Phones (under 640px): a tidy two-column grid under the starburst, and a pair above the pull quote.
-const PHONE_GRID = ["pleading", "heart", "neck", "fight"];
+// Phones (under 640px): no collage at the top; the pictures are scattered between the notes instead
+// (the <img class="mob"> and .pair elements in the pitch below).
+const mob = (n, style) => `<img class="mob" src="${cut(n)}" alt="" aria-hidden="true" style="${style}">`;
 
 const cut = (n) => `/cutouts/${n}.png`;
 
@@ -115,8 +116,8 @@ export function publicPage({ going, src }) {
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
   /* phone-only picture grid and pair (hidden on desktop) */
-  .tiles, .pair { display: none; }
-  .tiles img, .pair img { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
+  .pair, .mob { display: none; }
+  .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
   /* the pitch: a stack of stickers */
   .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 26px 0 46px;
@@ -170,11 +171,13 @@ export function publicPage({ going, src }) {
   /* phones: grass behind the whole page, tidy picture grid, no scattered collage */
   @media (max-width: 639px) {
     .people, .hero .grow { display: none; }
-    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-items: end; margin: 4px 0 18px; }
-    .tiles img { width: 100%; }
-    .tiles img:nth-child(odd) { transform: rotate(-2deg); }
-    .tiles img:nth-child(even) { transform: translateY(18px) rotate(2deg); }
+    .hero .grass { margin-bottom: 18px; }
     .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
+    .mob { display: block; }
+    .dated { position: relative; display: flex; }
+    .dated .slip { position: relative; z-index: 2; }
+    .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
+    .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
   }
   /* desktop: collage fills the first screen; grass pinned to the window so it always fills it */
   @media (min-width: 640px) {
@@ -201,24 +204,32 @@ export function publicPage({ going, src }) {
       <div class="content">
         <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <p class="grass">${esc(COPY.burst)}</p>
-        <div class="tiles" aria-hidden="true">${PHONE_GRID.map((n) => `<img src="${cut(n)}" alt="">`).join("")}</div>
         <div class="grow"></div>
-        <div class="slip">
-          <p><b>${esc(day)}</b> · ${esc(time)}</p>
-          <p>${esc(EVENT.where)}</p>
+        <div class="dated">
+          <div class="slip">
+            <p><b>${esc(day)}</b> · ${esc(time)}</p>
+            <p>${esc(EVENT.where)}</p>
+          </div>
+          <img class="mob scissors" src="${cut("scissors")}" alt="" aria-hidden="true">
         </div>
       </div>
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
+      ${mob("warding", "width:30%; align-self:flex-end; margin-right:6%; transform:rotate(5deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
+      ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
       <div class="list">
         <h2>${esc(COPY.listTitle)}</h2>
         <ul>${COPY.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
       </div>
+      <div class="pair" aria-hidden="true"><img src="${cut("jump")}" alt="" style="width:40%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:36%; transform:rotate(3deg)"></div>
+      ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
       <p class="sticker">${esc(COPY.write)}</p>
+      ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
       <p class="sticker pull">${esc(COPY.pull)}</p>
+      ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
       <button class="btn solid big rsvp" type="button">i'm in</button>
       <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
     </div>
