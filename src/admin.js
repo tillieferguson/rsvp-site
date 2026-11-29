@@ -265,7 +265,6 @@ function toast(msg) { const t = h("div", { class: "toast", role: "status" }, msg
 
 let DATA = null, map, layer, draftPin = null, draftMarker = null;
 
-// ── map (optional: the rest of the page works if the map library can't load) ──
 if (window.L) {
   map = L.map("map", { scrollWheelZoom: false }).setView([20, 0], 2);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
@@ -287,7 +286,6 @@ function setPin(lat, lng) {
   $("f-unpin").hidden = !draftPin;
 }
 
-// ── data ──
 async function load() {
   const r = await fetch("/admin/api/data");
   if (r.status === 401) return location.reload();
@@ -368,7 +366,6 @@ function card(p, top) {
       del));
 }
 
-// ── add / edit ──
 function openForm(p) {
   $("batch").hidden = true; $("batch-toggle").hidden = false;
   $("add").hidden = false; $("add-toggle").hidden = true; $("f-err").hidden = true;
@@ -404,7 +401,6 @@ $("add").addEventListener("submit", async (e) => {
 $("sort").addEventListener("change", render);
 $("refresh").addEventListener("click", load);
 
-// ── batch: make many codes now, pin each spot later ──
 function locate() {
   return new Promise((ok, fail) => navigator.geolocation
     ? navigator.geolocation.getCurrentPosition((pos) => ok(pos.coords), fail, { enableHighAccuracy: true, timeout: 15000 })
@@ -448,7 +444,6 @@ $("dl-unpinned").addEventListener("click", () => {
   showMany(ps, ps.length + " codes without a location");
 });
 
-// ── scan a poster's QR code with the phone camera, then pin it where you're standing ──
 const scan = { stream: null, raf: 0, watch: null, here: null, poster: null, detector: null };
 const scanStatus = (t) => { $("scan-status").textContent = t; };
 function slugFromCode(text) {
@@ -567,7 +562,7 @@ $("many-print").addEventListener("click", () => {
   const sheet = doc.createElement("div"); sheet.className = "sheet";
   for (const p of many) {
     const cell = doc.createElement("div"); cell.className = "code";
-    cell.innerHTML = qrSvg(posterUrl(p.slug)); // generated locally from our own URL
+    cell.innerHTML = qrSvg(posterUrl(p.slug));
     const b = doc.createElement("b"); b.textContent = p.name;
     const sm = doc.createElement("small"); sm.textContent = posterUrl(p.slug);
     cell.append(b, sm); sheet.append(cell);
@@ -576,19 +571,17 @@ $("many-print").addEventListener("click", () => {
   setTimeout(() => w.print(), 300);
 });
 
-// ── QR ──
 let current = null;
-function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true }); } // margin is in px here: 40px = 4 squares of white border
+function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true }); }
 function showQR(p) {
   if (!window.qrcode) return toast("QR maker didn't load. refresh and try again.");
   current = p; const url = posterUrl(p.slug);
   $("qr-title").textContent = p.name; $("qr-url").textContent = url;
-  $("qr-box").innerHTML = qrSvg(url); // generated locally from our own URL
+  $("qr-box").innerHTML = qrSvg(url);
   $("qr-dialog").showModal();
 }
 function save(blob, name) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 $("qr-svg").addEventListener("click", () => save(new Blob([qrSvg(posterUrl(current.slug))], { type: "image/svg+xml" }), "qr-" + current.slug + ".svg"));
-// 1200px QR code with the spot's name printed underneath.
 function qrPng(p) {
   return new Promise((ok, fail) => {
     const img = new Image(); const svg = qrSvg(posterUrl(p.slug));
