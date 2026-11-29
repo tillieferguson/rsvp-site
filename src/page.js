@@ -116,10 +116,9 @@ export function publicPage({ going, src }) {
                   font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
                   font-family: var(--serif); font-style: italic; font-size: clamp(16px, 4.4vw, 22px); }
-  /* the hidden "?": a cut-out paper question mark floating by the praying guy's head; opens /about */
-  .bieb-wrap { align-self: center; position: relative; margin-top: -6px; }
-  .bieb-wrap .bieb { display: block; margin-top: 0; }
-  .secret { position: absolute; top: 2%; left: 74%; z-index: 2; display: block; text-decoration: none;
+  /* the hidden "?": a cut-out paper question mark in the top right corner; opens /about */
+  .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
+            top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
             filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
   .secret span { display: grid; place-items: center; width: clamp(38px, 11vw, 50px); aspect-ratio: .82;
                  background: var(--slip); color: var(--ink); font: 400 clamp(30px, 8.6vw, 40px)/1 var(--display);
@@ -182,6 +181,7 @@ export function publicPage({ going, src }) {
   }
 </style>
 </head><body>
+<a class="secret" href="/about" aria-label="about us"><span aria-hidden="true">?</span></a>
 <main>
   <section class="view" id="landing" ${going ? "hidden" : ""}>
     <div class="hero">
@@ -209,10 +209,7 @@ export function publicPage({ going, src }) {
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
       <p class="sticker pull">${esc(COPY.pull)}</p>
       <button class="btn solid big rsvp" type="button">i'm in</button>
-      <div class="bieb-wrap">
-        <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
-        <a class="secret" href="/about" aria-label="about us"><span aria-hidden="true">?</span></a>
-      </div>
+      <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
     </div>
   </section>
 
