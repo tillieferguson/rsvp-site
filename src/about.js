@@ -41,16 +41,16 @@ export function aboutPage() {
     color-scheme: light;
   }
   * { box-sizing: border-box; }
+  /* the "grass is greener" photo, pinned to the screen behind everything.
+     Phones show the slice around the trunk and the fence line; wider screens show the whole scene. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
+  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body { margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
-         background: var(--grass), var(--paper); background-position: top center; background-size: cover; background-repeat: no-repeat;
+         background: var(--paper);
          padding-block: max(40px, env(safe-area-inset-top)) max(36px, env(safe-area-inset-bottom));
          padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
-  @media (min-width: 640px) {
-    body { background: var(--paper); }
-    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-                   background: var(--grass); background-position: center; background-size: cover; background-repeat: no-repeat; }
-  }
   main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
   h1 { margin: 0 0 10px; background: var(--ink); color: var(--slip); padding: 4px 12px 8px; transform: rotate(-2deg);
        font: 400 clamp(34px, 10vw, 56px)/1 var(--display); text-transform: uppercase; letter-spacing: 0;
@@ -67,6 +67,8 @@ export function aboutPage() {
   a.btn.solid { background: var(--ink); color: var(--paper); }
   a.btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .back { margin-top: 12px; }
+  .credit { margin: 18px 0 0; font-size: 12px; line-height: 1.4; background: var(--slip); padding: 4px 8px; }
+  .credit a { color: inherit; }
 </style>
 </head><body>
 <main>
@@ -74,6 +76,7 @@ export function aboutPage() {
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
   ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
   <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>
+  <p class="credit">background photo: <a href="https://www.flickr.com/photos/tinyfroglet/3308967703" target="_blank" rel="noopener">"Sometimes the Grass IS Greener"</a> by tinyfroglet, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, cropped</p>
 </main>
 </body></html>`;
 }

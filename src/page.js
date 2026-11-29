@@ -79,10 +79,15 @@ export function publicPage({ status, src }) {
     color-scheme: light;
   }
   * { box-sizing: border-box; }
+  /* the "grass is greener" photo, pinned to the screen behind everything.
+     Phones show the slice around the trunk and the fence line; wider screens show the whole scene. */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
+  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body {
     margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
-    background: var(--grass), var(--paper); background-position: top center; background-size: cover; background-repeat: no-repeat;
+    background: var(--paper);
     padding-block: max(40px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-bottom));
     padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right));
   }
@@ -189,9 +194,6 @@ export function publicPage({ status, src }) {
   }
   /* desktop: collage fills the first screen; grass pinned to the window so it always fills it */
   @media (min-width: 640px) {
-    body { background: var(--paper); }
-    body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-                   background: var(--grass); background-position: center; background-size: cover; background-repeat: no-repeat; }
     .hero { min-height: calc(100svh - 68px); }
     .content { max-width: 540px; }
     .title .w { font-size: clamp(42px, 5.4vw, 56px); }
