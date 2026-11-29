@@ -6,7 +6,6 @@ const COPY = {
   burst: "the grass isn't always greener",
   lead: "chat with a stranger to dissect your communication materials.",
   gather: "gather with us to write the texts you've been dreading in pursuit of human connection and community support. get advice from people who have literally no stake and want to hear your secrets for the drama.",
-  listTitle: "texts you could finally send:",
   questions: [
     "need to text your boss for a day off?",
     "plotting how to break no-contact with your sapphic situationship?",
@@ -34,6 +33,8 @@ const COLLAGE = [
 ];
 // Phones (under 640px): no collage at the top; the pictures are scattered between the notes instead
 // (the <img class="mob"> and .pair elements in the pitch below).
+// One sticker per question, alternating sides (l / r) with a slight tilt.
+const question = (i, side, deg) => `<p class="sticker q ${side}" style="transform:rotate(${deg}deg)">${esc(COPY.questions[i])}</p>`;
 const mob = (n, style) => `<img class="mob" src="${cut(n)}" alt="" aria-hidden="true" style="${style}">`;
 
 const cut = (n) => `/cutouts/${n}.png`;
@@ -137,12 +138,8 @@ export function publicPage({ going, src }) {
   .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
-  .list { align-self: stretch; margin: 0; background: var(--slip); padding: 14px 16px 12px;
-          box-shadow: 3px 3px 0 rgba(0,0,0,.2); transform: rotate(-.6deg); }
-  .list h2 { margin: 0 0 8px; font: 400 clamp(17px, 4.6vw, 22px)/1.1 var(--display); text-transform: uppercase; }
-  .list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-  .list li { display: grid; grid-template-columns: 22px 1fr; font-size: clamp(14px, 3.8vw, 17px); line-height: 1.3; }
-  .list li::before { content: "\\2610"; }
+  .sticker.q.l { align-self: flex-start; }
+  .sticker.q.r { align-self: flex-end; }
   .pitch .btn { align-self: stretch; margin-top: 8px; position: relative; z-index: 2; }
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
@@ -172,6 +169,7 @@ export function publicPage({ going, src }) {
   @media (max-width: 639px) {
     .people, .hero .grow { display: none; }
     .hero .grass { margin-bottom: 18px; }
+    .sticker.q { max-width: 80%; }
     .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
     .mob { display: block; }
     .dated { position: relative; display: flex; }
@@ -219,12 +217,13 @@ export function publicPage({ going, src }) {
       ${mob("warding", "width:30%; align-self:flex-end; margin-right:6%; transform:rotate(5deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
-      <div class="list">
-        <h2>${esc(COPY.listTitle)}</h2>
-        <ul>${COPY.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
-      </div>
+      ${question(0, "r", 1.6)}
+      ${question(1, "l", -1.2)}
       <div class="pair" aria-hidden="true"><img src="${cut("jump")}" alt="" style="width:40%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:36%; transform:rotate(3deg)"></div>
+      ${question(2, "r", -.8)}
+      ${question(3, "l", 1.8)}
       ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
+      ${question(4, "l", -1.5)}
       <p class="sticker">${esc(COPY.write)}</p>
       ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
