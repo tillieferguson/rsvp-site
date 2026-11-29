@@ -252,7 +252,7 @@ export function publicPage({ status, src }) {
     <div class="content">
       <div class="kicker">${esc(EVENT.title)} · ${esc(day)} · ${esc(time)}</div>
       <div class="slip big"><span class="stamp" id="stamp">${status === "maybe" ? "you're a<br>maybe." : "you're<br>going."}</span></div>
-      <p class="tag">${esc(EVENT.details)}<br>${esc(EVENT.where)}</p>
+      <p class="tag">${EVENT.details ? esc(EVENT.details) + "<br>" : ""}${esc(EVENT.where)}</p>
       <div class="grow"></div>
       <div class="cal">
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>

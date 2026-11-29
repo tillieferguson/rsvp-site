@@ -4,10 +4,10 @@
 // ─────────────────────────────────────────────────────────────
 export const EVENT = {
   title: "Communication Support Night",     // big words on the page, one sticker per word
-  tagline: "a night of noise, zines & friends",
+  tagline: "chat with a stranger to dissect your communication materials.", // link previews + calendar
   start: "2027-01-14T20:00:00",             // local time, 24h
   end: "2027-01-14T23:30:00",
   timezone: "America/New_York",             // IANA zone, e.g. America/Los_Angeles
   where: "brooklyn · location tbd",
-  details: "bring a friend. bring a zine. free.",
+  details: "",                              // optional extra line on the "you're going" note and in the calendar
 };
