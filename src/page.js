@@ -37,6 +37,7 @@ const PHONE_GRID = ["pleading", "heart", "neck", "fight"];
 
 const cut = (n) => `/cutouts/${n}.png`;
 
+
 // The public page: paste-up stickers over a grass field.
 export function publicPage({ going, src }) {
   const { day, time } = whenText();
@@ -115,6 +116,16 @@ export function publicPage({ going, src }) {
                   font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
                   font-family: var(--serif); font-style: italic; font-size: clamp(16px, 4.4vw, 22px); }
+  /* the hidden "?": a cut-out paper question mark floating by the praying guy's head; opens /about */
+  .bieb-wrap { align-self: center; position: relative; margin-top: -6px; }
+  .bieb-wrap .bieb { display: block; margin-top: 0; }
+  .secret { position: absolute; top: 2%; left: 74%; z-index: 2; display: block; text-decoration: none;
+            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
+  .secret span { display: grid; place-items: center; width: clamp(38px, 11vw, 50px); aspect-ratio: .82;
+                 background: var(--slip); color: var(--ink); font: 400 clamp(30px, 8.6vw, 40px)/1 var(--display);
+                 clip-path: polygon(8% 4%, 38% 0%, 70% 6%, 97% 2%, 92% 34%, 100% 63%, 94% 97%, 60% 92%, 31% 100%, 3% 95%, 7% 64%, 0% 33%); }
+  .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
+  .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
   .list { align-self: stretch; margin: 0; background: var(--slip); padding: 14px 16px 12px;
           box-shadow: 3px 3px 0 rgba(0,0,0,.2); transform: rotate(-.6deg); }
   .list h2 { margin: 0 0 8px; font: 400 clamp(17px, 4.6vw, 22px)/1.1 var(--display); text-transform: uppercase; }
@@ -198,7 +209,10 @@ export function publicPage({ going, src }) {
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
       <p class="sticker pull">${esc(COPY.pull)}</p>
       <button class="btn solid big rsvp" type="button">i'm in</button>
-      <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
+      <div class="bieb-wrap">
+        <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
+        <a class="secret" href="/about" aria-label="about us"><span aria-hidden="true">?</span></a>
+      </div>
     </div>
   </section>
 

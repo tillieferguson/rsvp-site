@@ -2,6 +2,7 @@ import { EVENT } from "./event.js";
 import { ics, slugify, tzOffsetMs } from "./util.js";
 import { publicPage } from "./page.js";
 import { loginPage, adminApp } from "./admin.js";
+import { aboutPage } from "./about.js";
 
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|slackbot|whatsapp|telegram|discord|embedly|vkshare|skypeuripreview|bitlybot|curl|wget|python-requests|headless/i;
 const cleanSrc = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
@@ -16,7 +17,9 @@ export default {
     if (path === "/" && req.method === "GET") {
       const v = visitor(req);
       const src = cleanSrc(url.searchParams.get("p"));
-      if (!BOT.test(req.headers.get("User-Agent") || "")) {
+      // Don't count bots, or people coming back from another page on this site (e.g. /about).
+      const fromHere = (req.headers.get("Referer") || "").startsWith(url.origin + "/");
+      if (!BOT.test(req.headers.get("User-Agent") || "") && !fromHere) {
         await env.DB.prepare("INSERT INTO events (kind, visitor, src, ts) VALUES ('scan', ?, ?, ?)")
           .bind(v.id, src, Date.now()).run();
       }
@@ -30,6 +33,10 @@ export default {
       await env.DB.prepare("INSERT OR IGNORE INTO rsvps (visitor, src, ts) VALUES (?, ?, ?)")
         .bind(v.id, cleanSrc(body.p), Date.now()).run();
       return withVisitor(Response.json({ ok: true }), v);
+    }
+
+    if (path === "/about" && req.method === "GET") {
+      return new Response(aboutPage(), { headers: htmlHeaders });
     }
 
     if (path === "/event.ics") {
