@@ -79,8 +79,6 @@ export function publicPage({ status, src }) {
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  /* the "grass is greener" photo, pinned to the screen behind everything.
-     Phones show the slice around the trunk and the fence line; wider screens show the whole scene. */
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
                  background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
   @media (min-width: 640px) { body::before { background-position: center 65%; } }
@@ -95,13 +93,11 @@ export function publicPage({ status, src }) {
   .view { position: relative; }
   .hero { position: relative; display: flex; }
 
-  /* desktop collage layer */
   .people { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .cut { position: absolute; height: auto; user-select: none;
          left: var(--l); top: var(--t); width: var(--w);
          filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
-  /* readable content column on top of the collage */
   .content { position: relative; z-index: 3; width: 100%; max-width: 380px; margin: 0 auto;
              flex: 1; display: flex; flex-direction: column; gap: 18px; }
   .grow { flex: 1; min-height: 18px; }
@@ -123,12 +119,10 @@ export function publicPage({ status, src }) {
            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
-  /* phone-only picture grid and pair (hidden on desktop) */
   .pair, .mob { display: none; }
   .dated { align-self: flex-start; }
   .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
-  /* the pitch: a stack of stickers */
   .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 26px 0 46px;
            display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
   .sticker { margin: 0; width: fit-content; max-width: 100%; background: var(--slip); color: var(--ink);
@@ -139,14 +133,13 @@ export function publicPage({ status, src }) {
                   font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: 0; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
                   font-family: var(--serif); font-style: normal; font-size: clamp(16px, 4.4vw, 22px); }
-  /* the hidden "?": a yellow clip-art question mark in the top right corner; opens /about */
   .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
             top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
             filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
   .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
-  #going .kicker { max-width: calc(100% - 64px); } /* leave the top right corner to the "?" */
+  #going .kicker { max-width: calc(100% - 64px); }
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
 
@@ -180,7 +173,6 @@ export function publicPage({ status, src }) {
   .change { margin-top: 18px; }
   [hidden] { display: none !important; }
 
-  /* phones: grass behind the whole page, tidy picture grid, no scattered collage */
   @media (max-width: 639px) {
     .people, .hero .grow { display: none; }
     .hero .grass { margin-bottom: 18px; }
@@ -192,7 +184,6 @@ export function publicPage({ status, src }) {
     .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
     .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
   }
-  /* desktop: collage fills the first screen; grass pinned to the window so it always fills it */
   @media (min-width: 640px) {
     .hero { min-height: calc(100svh - 68px); }
     .content { max-width: 540px; }
@@ -275,7 +266,6 @@ export function publicPage({ status, src }) {
   const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then((r) => { if (!r.ok) throw 0; });
 
-  // Switch screens without reloading (a reload would count as another scan).
   function show(status) {
     const answered = status === "going" || status === "maybe";
     $("landing").hidden = answered; $("going").hidden = !answered;

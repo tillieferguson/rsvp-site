@@ -41,8 +41,6 @@ export function aboutPage() {
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  /* the "grass is greener" photo, pinned to the screen behind everything.
-     Phones show the slice around the trunk and the fence line; wider screens show the whole scene. */
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
                  background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
   @media (min-width: 640px) { body::before { background-position: center 65%; } }
