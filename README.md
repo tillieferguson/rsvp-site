@@ -6,7 +6,8 @@ A one-page RSVP site for poster QR codes, plus a private back office. It runs as
 
 | URL | Who | What |
 | --- | --- | --- |
-| `/` | everyone | The page people land on after scanning. Each visit counts as a scan, and tapping "i'm in" counts as an RSVP. |
+| `/` | everyone | The page people land on after scanning. Each visit counts as a scan. Tapping "i'm in" or "maybe" counts as an RSVP, and people can change their answer or tap "never mind" to take it back. |
+| `/about` | everyone | The about page, opened from the yellow "?" in the top right corner. Its words are at the top of `src/about.js`. |
 | `/?p=corner-cafe` | everyone | The same page, but the scan is credited to the "corner-cafe" poster. |
 | `/event.ics` | everyone | The calendar file for Apple Calendar and others. Google Calendar uses a direct link. |
 | `/admin` | you | Password protected. Shows totals, a daily chart, a poster map and per-poster results. You add poster spots here and get each one's QR code. |

@@ -23,20 +23,29 @@ export default {
         await env.DB.prepare("INSERT INTO events (kind, visitor, src, ts) VALUES ('scan', ?, ?, ?)")
           .bind(v.id, src, Date.now()).run();
       }
-      const going = !!(await env.DB.prepare("SELECT 1 FROM rsvps WHERE visitor = ?").bind(v.id).first());
-      return withVisitor(new Response(publicPage({ going, src }), { headers: htmlHeaders }), v);
+      const row = await env.DB.prepare("SELECT status FROM rsvps WHERE visitor = ?").bind(v.id).first();
+      const status = row ? row.status || "going" : null;
+      return withVisitor(new Response(publicPage({ status, src }), { headers: htmlHeaders }), v);
     }
 
     if (path === "/rsvp" && req.method === "POST") {
       const v = visitor(req);
       const body = await req.json().catch(() => ({}));
-      await env.DB.prepare("INSERT OR IGNORE INTO rsvps (visitor, src, ts) VALUES (?, ?, ?)")
-        .bind(v.id, cleanSrc(body.p), Date.now()).run();
+      const status = body.status === "maybe" ? "maybe" : "going";
+      // One answer per phone. Changing it keeps the poster it first came from.
+      await env.DB.prepare("INSERT INTO rsvps (visitor, src, ts, status) VALUES (?, ?, ?, ?) ON CONFLICT(visitor) DO UPDATE SET status = excluded.status, ts = excluded.ts")
+        .bind(v.id, cleanSrc(body.p), Date.now(), status).run();
       return withVisitor(Response.json({ ok: true }), v);
     }
 
     if (path === "/about" && req.method === "GET") {
       return new Response(aboutPage(), { headers: htmlHeaders });
+    }
+
+    if (path === "/rsvp/cancel" && req.method === "POST") {
+      const v = visitor(req);
+      await env.DB.prepare("DELETE FROM rsvps WHERE visitor = ?").bind(v.id).run();
+      return withVisitor(Response.json({ ok: true }), v);
     }
 
     if (path === "/event.ics") {
@@ -96,6 +105,8 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS posters (slug TEXT PRIMARY KEY, name TEXT NOT NULL, place TEXT, lat REAL, lng REAL, notes TEXT, created INTEGER)"),
     db.prepare("CREATE INDEX IF NOT EXISTS events_src ON events (src)"),
   ]);
+  // Added later: "going" or "maybe". Older rows have no status and count as going.
+  await db.prepare("ALTER TABLE rsvps ADD COLUMN status TEXT").run().catch(() => {});
   schemaReady = true;
 }
 
@@ -103,23 +114,23 @@ async function dashboard(db) {
   const off = Math.round(tzOffsetMs() / 1000);
   const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp] = await db.batch([
     db.prepare("SELECT COUNT(*) scans, COUNT(DISTINCT visitor) people FROM events WHERE kind='scan'"),
-    db.prepare("SELECT COUNT(*) going FROM rsvps"),
+    db.prepare("SELECT SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps"),
     db.prepare("SELECT src, COUNT(*) scans, COUNT(DISTINCT visitor) people, MAX(ts) last FROM events WHERE kind='scan' GROUP BY src"),
-    db.prepare("SELECT src, COUNT(*) going FROM rsvps GROUP BY src"),
+    db.prepare("SELECT src, SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps GROUP BY src"),
     db.prepare("SELECT slug, name, place, lat, lng, notes, created FROM posters ORDER BY created DESC"),
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM events WHERE kind='scan' GROUP BY day ORDER BY day DESC LIMIT 21`),
-    db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps GROUP BY day ORDER BY day DESC LIMIT 21`),
+    db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps WHERE COALESCE(status,'going')='going' GROUP BY day ORDER BY day DESC LIMIT 21`),
   ]);
-  const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0 }]));
-  for (const r of rsvpBySrc.results) (stat[r.src || ""] ??= { scans: 0, people: 0, last: null, going: 0 }).going = r.going;
-  const blank = { scans: 0, people: 0, going: 0, last: null };
+  const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0, maybe: 0 }]));
+  for (const r of rsvpBySrc.results) Object.assign(stat[r.src || ""] ??= { scans: 0, people: 0, last: null }, { going: r.going || 0, maybe: r.maybe || 0 });
+  const blank = { scans: 0, people: 0, going: 0, maybe: 0, last: null };
   const known = new Set(posters.results.map((p) => p.slug));
   const other = Object.entries(stat).filter(([k]) => !known.has(k))
     .map(([src, s]) => ({ src: src || null, ...s }));
   const rsvpDays = Object.fromEntries(dailyRsvp.results.map((r) => [r.day, r.n]));
   return {
     event: EVENT,
-    totals: { ...totals.results[0], going: rsvpTotal.results[0].going },
+    totals: { ...totals.results[0], going: rsvpTotal.results[0].going || 0, maybe: rsvpTotal.results[0].maybe || 0 },
     posters: posters.results.map((p) => ({ ...p, ...blank, ...stat[p.slug] })),
     other,
     daily: daily.results.reverse().map((d) => ({ day: d.day, scans: d.n, going: rsvpDays[d.day] || 0 })),

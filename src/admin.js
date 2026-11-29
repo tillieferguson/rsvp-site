@@ -134,7 +134,7 @@ export function adminApp({ origin }) {
     <div class="totals">
       <div><b id="t-scans">–</b><span>scans</span></div>
       <div><b id="t-people">–</b><span>different phones</span></div>
-      <div><b id="t-going">–</b><span>going</span></div>
+      <div><b id="t-going">–</b><span>going<span id="t-maybe"></span></span></div>
       <div><b id="t-rate">–</b><span>of phones RSVP'd</span></div>
     </div>
     <div class="days" id="days" aria-label="scans and RSVPs per day"></div>
@@ -299,7 +299,7 @@ async function load() {
 function render() {
   const t = DATA.totals;
   $("t-scans").textContent = t.scans; $("t-people").textContent = t.people;
-  $("t-going").textContent = t.going; $("t-rate").textContent = pct(t.going, t.people);
+  $("t-going").textContent = t.going; $("t-maybe").textContent = t.maybe ? " · " + t.maybe + " maybe" : ""; $("t-rate").textContent = pct(t.going, t.people);
 
   const max = Math.max(1, ...DATA.daily.map((d) => d.scans));
   $("days").replaceChildren(...(DATA.daily.length ? DATA.daily.map((d) => h("div", { class: "day", title: d.day + ": " + d.scans + " scans, " + d.going + " going" },
@@ -357,7 +357,7 @@ function card(p, top) {
       h("div", {}, h("b", {}, String(p.scans)), "scans"), h("div", {}, h("b", {}, String(p.people)), "phones"),
       h("div", {}, h("b", {}, String(p.going)), "going"), h("div", {}, h("b", {}, pct(p.going, p.people)), "rate")),
     h("div", { class: "bar", "aria-hidden": "true" }, h("i", { style: "width:" + (100 * p.scans / top) + "%" })),
-    h("div", { class: "map-hint" }, ago(p.last) + (p.lat == null ? " · not on the map" : "")),
+    h("div", { class: "map-hint" }, ago(p.last) + (p.maybe ? " · " + p.maybe + " maybe" : "") + (p.lat == null ? " · not on the map" : "")),
     p.notes ? h("p", { class: "notes" }, p.notes) : null,
     h("div", { class: "link" }, posterUrl(p.slug)),
     h("div", { class: "actions" },

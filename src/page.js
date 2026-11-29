@@ -54,7 +54,9 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 
 
 // The public page: paste-up stickers over a grass field.
-export function publicPage({ going, src }) {
+// status: null (hasn't answered), "going" or "maybe"
+export function publicPage({ status, src }) {
+  const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
   const words = EVENT.title.split(/\s+/).filter(Boolean);
   return `<!doctype html>
@@ -142,7 +144,7 @@ export function publicPage({ going, src }) {
   #going .kicker { max-width: calc(100% - 64px); } /* leave the top right corner to the "?" */
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
-  .pitch .btn { align-self: stretch; margin-top: 8px; position: relative; z-index: 2; }
+
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
@@ -166,6 +168,11 @@ export function publicPage({ going, src }) {
   .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .cal { display: grid; gap: 12px; }
   .btn.back { margin-top: 6px; border-style: dashed; }
+  .answer, .change { align-self: stretch; display: grid; gap: 10px; }
+  .pitch .answer { margin-top: 8px; position: relative; z-index: 2; }
+  .count-note { margin: 0; justify-self: center; text-align: center; background: var(--slip); padding: 4px 10px;
+                font-size: 14px; line-height: 1.35; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); }
+  .change { margin-top: 18px; }
   [hidden] { display: none !important; }
 
   /* phones: grass behind the whole page, tidy picture grid, no scattered collage */
@@ -198,7 +205,7 @@ export function publicPage({ going, src }) {
 </head><body>
 <a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
-  <section class="view" id="landing" ${going ? "hidden" : ""}>
+  <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
       <div class="people" aria-hidden="true">${COLLAGE.map((c) =>
         `<img class="cut" src="${cut(c.img)}" alt="" style="--w:${c.w}; --l:${c.l}; --t:${c.t}; transform:rotate(${c.r}deg)">`).join("")}</div>
@@ -232,46 +239,68 @@ export function publicPage({ going, src }) {
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
       <p class="sticker pull">${esc(COPY.pull)}</p>
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
-      <button class="btn solid big rsvp" type="button">i'm in</button>
+      <div class="answer">
+        <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
+        <button class="btn rsvp" type="button" data-status="maybe">maybe</button>
+        <p class="count-note" id="count-note">we're using this to keep count. no names, no sign-up, and you can change your answer anytime.</p>
+      </div>
       <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
     </div>
   </section>
 
-  <section class="view" id="going" ${going ? "" : "hidden"} aria-live="polite">
+  <section class="view" id="going" ${answered ? "" : "hidden"} aria-live="polite">
     <div class="content">
       <div class="kicker">${esc(EVENT.title)} · ${esc(day)} · ${esc(time)}</div>
-      <div class="slip big"><span class="stamp">you're<br>going.</span></div>
+      <div class="slip big"><span class="stamp" id="stamp">${status === "maybe" ? "you're a<br>maybe." : "you're<br>going."}</span></div>
       <p class="tag">${esc(EVENT.details)}<br>${esc(EVENT.where)}</p>
       <div class="grow"></div>
       <div class="cal">
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
+      </div>
+      <div class="change">
+        <p class="count-note">we're using this to keep count. changed your mind?</p>
+        <button class="btn" type="button" id="now-going" ${status === "maybe" ? "" : "hidden"}>actually, i'm in</button>
+        <button class="btn" type="button" id="never-mind">never mind, i can't come</button>
         <button class="btn back" type="button" id="see-invite">← back to the invite</button>
       </div>
     </div>
   </section>
 </main>
 <script>
-  async function rsvp(btn) {
-    btn.disabled = true; btn.textContent = "…";
-    try {
-      const r = await fetch("/rsvp", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ p: ${JSON.stringify(src).replace(/</g, "\\u003c")} }) });
-      if (!r.ok) throw 0;
-      show(true);
-    } catch { btn.disabled = false; btn.textContent = "try again"; }
-  }
-  // Switch between the invite and the "you're going" screen without reloading (a reload would count as a scan).
-  function show(going) {
-    document.getElementById("landing").hidden = going;
-    document.getElementById("going").hidden = !going;
+  const SRC = ${JSON.stringify(src).replace(/</g, "\\u003c")};
+  const $ = (id) => document.getElementById(id);
+  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then((r) => { if (!r.ok) throw 0; });
+
+  // Switch screens without reloading (a reload would count as another scan).
+  function show(status) {
+    const answered = status === "going" || status === "maybe";
+    $("landing").hidden = answered; $("going").hidden = !answered;
+    if (answered) {
+      $("stamp").innerHTML = status === "maybe" ? "you're a<br>maybe." : "you're<br>going.";
+      $("now-going").hidden = status !== "maybe";
+    }
     scrollTo(0, 0);
   }
-  document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => rsvp(b)));
-  document.getElementById("see-invite").addEventListener("click", () => {
-    document.querySelectorAll(".rsvp").forEach((b) => { b.disabled = false; b.textContent = "i'm in"; });
-    show(false);
+  async function answer(btn, status) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "…";
+    try { await post("/rsvp", { p: SRC, status }); show(status); }
+    catch { btn.textContent = "try again"; btn.disabled = false; return; }
+    btn.textContent = label; btn.disabled = false;
+  }
+  document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => answer(b, b.dataset.status)));
+  $("now-going").addEventListener("click", (e) => answer(e.currentTarget, "going"));
+  $("never-mind").addEventListener("click", async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "…";
+    try {
+      await post("/rsvp/cancel", {});
+      $("count-note").textContent = "no worries, you're off the count. change your mind? tap a button.";
+      show(null);
+    } catch { b.textContent = "try again"; }
+    b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
   });
+  $("see-invite").addEventListener("click", () => show(null));
 </script>
 </body></html>`;
 }
