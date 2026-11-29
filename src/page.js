@@ -140,6 +140,7 @@ export function publicPage({ going, src }) {
   .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+  .secret[hidden] { display: none; }
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
   .pitch .btn { align-self: stretch; margin-top: 8px; position: relative; z-index: 2; }
@@ -165,6 +166,7 @@ export function publicPage({ going, src }) {
   .btn:active { transform: translateY(2px); }
   .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .cal { display: grid; gap: 12px; }
+  .btn.back { margin-top: 6px; border-style: dashed; }
   [hidden] { display: none !important; }
 
   /* phones: grass behind the whole page, tidy picture grid, no scattered collage */
@@ -195,7 +197,7 @@ export function publicPage({ going, src }) {
   }
 </style>
 </head><body>
-<a class="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
+<a class="secret" id="secret" href="/about" aria-label="about us" ${going ? "hidden" : ""}>${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${going ? "hidden" : ""}>
     <div class="hero">
@@ -245,6 +247,7 @@ export function publicPage({ going, src }) {
       <div class="cal">
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
+        <button class="btn back" type="button" id="see-invite">← back to the invite</button>
       </div>
     </div>
   </section>
@@ -256,12 +259,21 @@ export function publicPage({ going, src }) {
       const r = await fetch("/rsvp", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ p: ${JSON.stringify(src).replace(/</g, "\\u003c")} }) });
       if (!r.ok) throw 0;
-      document.getElementById("landing").hidden = true;
-      document.getElementById("going").hidden = false;
-      scrollTo(0, 0);
+      show(true);
     } catch { btn.disabled = false; btn.textContent = "try again"; }
   }
+  // Switch between the invite and the "you're going" screen without reloading (a reload would count as a scan).
+  function show(going) {
+    document.getElementById("landing").hidden = going;
+    document.getElementById("going").hidden = !going;
+    document.getElementById("secret").hidden = going;
+    scrollTo(0, 0);
+  }
   document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => rsvp(b)));
+  document.getElementById("see-invite").addEventListener("click", () => {
+    document.querySelectorAll(".rsvp").forEach((b) => { b.disabled = false; b.textContent = "i'm in"; });
+    show(false);
+  });
 </script>
 </body></html>`;
 }
