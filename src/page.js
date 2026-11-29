@@ -37,6 +37,19 @@ const PHONE_GRID = ["pleading", "heart", "neck", "fight"];
 
 const cut = (n) => `/cutouts/${n}.png`;
 
+// Old-school yellow clip-art question mark: thick black outline, glossy gradient, white shine.
+const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="qm-fill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff59a"/><stop offset=".45" stop-color="#ffd60a"/><stop offset="1" stop-color="#f59e0b"/>
+  </linearGradient></defs>
+  <path d="M26 34 C26 10 74 8 74 34 C74 52 50 54 50 70 L50 76" fill="none" stroke="#121212" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="100" r="14" fill="#121212"/>
+  <path d="M26 34 C26 10 74 8 74 34 C74 52 50 54 50 70 L50 76" fill="none" stroke="url(#qm-fill)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="100" r="9" fill="url(#qm-fill)"/>
+  <path d="M27 31 C29 17 46 14 58 17" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+  <circle cx="46.5" cy="96.5" r="2.6" fill="#fff" opacity=".85"/>
+</svg>`;
+
 
 // The public page: paste-up stickers over a grass field.
 export function publicPage({ going, src }) {
@@ -116,13 +129,11 @@ export function publicPage({ going, src }) {
                   font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
                   font-family: var(--serif); font-style: italic; font-size: clamp(16px, 4.4vw, 22px); }
-  /* the hidden "?": a cut-out paper question mark in the top right corner; opens /about */
+  /* the hidden "?": a yellow clip-art question mark in the top right corner; opens /about */
   .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
             top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
             filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
-  .secret span { display: grid; place-items: center; width: clamp(38px, 11vw, 50px); aspect-ratio: .82;
-                 background: var(--slip); color: var(--ink); font: 400 clamp(30px, 8.6vw, 40px)/1 var(--display);
-                 clip-path: polygon(8% 4%, 38% 0%, 70% 6%, 97% 2%, 92% 34%, 100% 63%, 94% 97%, 60% 92%, 31% 100%, 3% 95%, 7% 64%, 0% 33%); }
+  .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
   .list { align-self: stretch; margin: 0; background: var(--slip); padding: 14px 16px 12px;
@@ -181,7 +192,7 @@ export function publicPage({ going, src }) {
   }
 </style>
 </head><body>
-<a class="secret" href="/about" aria-label="about us"><span aria-hidden="true">?</span></a>
+<a class="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${going ? "hidden" : ""}>
     <div class="hero">
