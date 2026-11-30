@@ -104,6 +104,9 @@ export function adminApp({ origin }) {
   .scan-frame { position:relative; }
   .scan-frame::after { content:""; position:absolute; inset:18%; border:3px dashed var(--paper); pointer-events:none; }
   .scan-status { margin:0; font-weight:700; }
+  .tea-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:14px; align-items:start; }
+  .tea-item .tea-text { margin:0; font-size:16px; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .tea-item.shown { outline:3px solid var(--good); outline-offset:-3px; }
   .card.unpinned { outline:2px dashed var(--ink); outline-offset:-2px; }
   .pinstate { font-size:14px; }
   .pinstate b { color:var(--good); }
@@ -156,6 +159,12 @@ export function adminApp({ origin }) {
   <section aria-labelledby="h-friends">
     <h2 id="h-friends">friends link <small>text this one to friends. it's counted on its own, not as a poster</small></h2>
     <article class="card" id="friends"></article>
+  </section>
+
+  <section aria-labelledby="h-tea">
+    <h2 id="h-tea">tea <small id="tea-count"></small></h2>
+    <p class="map-hint">sent anonymously from the "you're going" screen. only the ones you mark as a sneak peek show up on the invite.</p>
+    <div class="tea-list" id="tea-list"></div>
   </section>
 
   <section aria-labelledby="h-map">
@@ -341,7 +350,35 @@ function render() {
   $("dl-unpinned").hidden = !unpinned.length;
   $("dl-unpinned").textContent = "QR codes without a location (" + unpinned.length + ")";
   renderFriends();
+  renderTea();
   renderOther();
+}
+
+function renderTea() {
+  const tea = DATA.tea || [];
+  const shown = tea.filter((t) => t.shown).length;
+  $("tea-count").textContent = tea.length ? tea.length + " spilled · " + shown + " shown" : "";
+  $("tea-list").replaceChildren(...(tea.length ? tea.map(teaCard) : [h("div", { class: "empty" }, "no tea yet. it shows up here when people send some from the you're-going screen.")]));
+}
+function teaCard(t) {
+  const when = (() => { const m = Math.round((Date.now() - t.ts) / 60000); return m < 60 ? "within the hour" : m < 1440 ? "about " + Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; })();
+  const toggle = h("button", { type: "button", class: t.shown ? "" : "solid" }, t.shown ? "hide from invite" : "show as sneak peek");
+  toggle.addEventListener("click", async () => {
+    toggle.disabled = true;
+    const r = await fetch("/admin/api/tea/" + t.id, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ shown: !t.shown }) }).catch(() => null);
+    if (!r || !r.ok) { toggle.disabled = false; return toast("couldn't save. try again."); }
+    toast(t.shown ? "hidden from the invite" : "now on the invite"); load();
+  });
+  const del = h("button", { type: "button" }, "delete");
+  let armed = false;
+  del.addEventListener("click", async () => {
+    if (!armed) { armed = true; del.textContent = "tap again to delete"; setTimeout(() => { armed = false; del.textContent = "delete"; }, 3000); return; }
+    await fetch("/admin/api/tea/" + t.id, { method: "DELETE" }); toast("deleted"); load();
+  });
+  return h("article", { class: "card tea-item" + (t.shown ? " shown" : "") },
+    h("p", { class: "tea-text" }, t.text),
+    h("div", { class: "map-hint" }, "sent " + when + (t.shown ? " · on the invite" : "")),
+    h("div", { class: "actions" }, toggle, del));
 }
 
 function renderFriends() {
