@@ -79,7 +79,7 @@ export function publicPage({ status, src }) {
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
                  background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
   @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
