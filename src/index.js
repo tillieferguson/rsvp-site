@@ -2,8 +2,10 @@ import { EVENT } from "./event.js";
 import { ics, slugify, tzOffsetMs, timingSafeEqual } from "./util.js";
 import { publicPage } from "./page.js";
 import { loginPage, adminApp } from "./admin.js";
+import { aboutPage } from "./about.js";
 
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|slackbot|whatsapp|telegram|discord|embedly|vkshare|skypeuripreview|bitlybot|curl|wget|python-requests|headless/i;
+const FRIENDS = "friends";
 const cleanSrc = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
 
 export default {
@@ -16,24 +18,40 @@ export default {
     // SECURITY: rate-limiting for "/" and "/rsvp" is intentionally left to the
     // Cloudflare WAF (dashboard rate-limiting rules) rather than done in code —
     // a D1 write per public request would add cost/latency on the hot path.
-    if (path === "/" && req.method === "GET") {
+    // /friends is the link to text to friends: same page, counted as "friends" instead of a poster.
+    if ((path === "/" || path === "/friends") && req.method === "GET") {
       const v = visitor(req);
-      const src = cleanSrc(url.searchParams.get("p"));
-      const preview = url.searchParams.get("view"); // "landing" | "going" — force a view for previewing
-      if (!preview && !BOT.test(req.headers.get("User-Agent") || "")) {
+      const src = path === "/friends" ? FRIENDS : cleanSrc(url.searchParams.get("p"));
+      const preview = url.searchParams.get("view"); // "landing" | "going" | "maybe": force a view for previewing
+      // Don't count previews, bots, or people coming back from another page on this site (e.g. /about).
+      const fromHere = (req.headers.get("Referer") || "").startsWith(url.origin + "/");
+      if (!preview && !BOT.test(req.headers.get("User-Agent") || "") && !fromHere) {
         await env.DB.prepare("INSERT INTO events (kind, visitor, src, ts) VALUES ('scan', ?, ?, ?)")
           .bind(v.id, src, Date.now()).run();
       }
-      const rsvped = !!(await env.DB.prepare("SELECT 1 FROM rsvps WHERE visitor = ?").bind(v.id).first());
-      const going = preview === "going" ? true : preview === "landing" ? false : rsvped;
-      return withVisitor(new Response(publicPage({ going, src }), { headers: htmlHeaders }), v);
+      const row = await env.DB.prepare("SELECT status FROM rsvps WHERE visitor = ?").bind(v.id).first();
+      const saved = row ? row.status || "going" : null;
+      const status = preview === "going" || preview === "maybe" ? preview : preview === "landing" ? null : saved;
+      return withVisitor(new Response(publicPage({ status, src }), { headers: htmlHeaders }), v);
     }
 
     if (path === "/rsvp" && req.method === "POST") {
       const v = visitor(req);
       const body = await req.json().catch(() => ({}));
-      await env.DB.prepare("INSERT OR IGNORE INTO rsvps (visitor, src, ts) VALUES (?, ?, ?)")
-        .bind(v.id, cleanSrc(body.p), Date.now()).run();
+      const status = body.status === "maybe" ? "maybe" : "going";
+      // One answer per phone. Changing it keeps the poster it first came from.
+      await env.DB.prepare("INSERT INTO rsvps (visitor, src, ts, status) VALUES (?, ?, ?, ?) ON CONFLICT(visitor) DO UPDATE SET status = excluded.status, ts = excluded.ts")
+        .bind(v.id, cleanSrc(body.p), Date.now(), status).run();
+      return withVisitor(Response.json({ ok: true }), v);
+    }
+
+    if (path === "/about" && req.method === "GET") {
+      return new Response(aboutPage(), { headers: htmlHeaders });
+    }
+
+    if (path === "/rsvp/cancel" && req.method === "POST") {
+      const v = visitor(req);
+      await env.DB.prepare("DELETE FROM rsvps WHERE visitor = ?").bind(v.id).run();
       return withVisitor(Response.json({ ok: true }), v);
     }
 
@@ -90,6 +108,7 @@ export default {
       if (path === "/admin") return new Response(adminApp({ origin: url.origin }), { headers: htmlHeaders });
       if (path === "/admin/api/data" && req.method === "GET") return Response.json(await dashboard(env.DB));
       if (path === "/admin/api/posters" && req.method === "POST") return savePoster(env.DB, await req.json().catch(() => ({})));
+      if (path === "/admin/api/posters/batch" && req.method === "POST") return makeBatch(env.DB, await req.json().catch(() => ({})));
       const m = path.match(/^\/admin\/api\/posters\/([a-z0-9-]{1,40})$/);
       if (m && req.method === "DELETE") {
         await env.DB.prepare("DELETE FROM posters WHERE slug = ?").bind(m[1]).run();
@@ -113,6 +132,8 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT PRIMARY KEY, fails INTEGER, locked_until INTEGER)"),
     db.prepare("CREATE INDEX IF NOT EXISTS events_src ON events (src)"),
   ]);
+  // Added later: "going" or "maybe". Older rows have no status and count as going.
+  await db.prepare("ALTER TABLE rsvps ADD COLUMN status TEXT").run().catch(() => {});
   schemaReady = true;
 }
 
@@ -122,23 +143,23 @@ async function dashboard(db) {
   if (!Number.isInteger(off)) off = 0;
   const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp] = await db.batch([
     db.prepare("SELECT COUNT(*) scans, COUNT(DISTINCT visitor) people FROM events WHERE kind='scan'"),
-    db.prepare("SELECT COUNT(*) going FROM rsvps"),
+    db.prepare("SELECT SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps"),
     db.prepare("SELECT src, COUNT(*) scans, COUNT(DISTINCT visitor) people, MAX(ts) last FROM events WHERE kind='scan' GROUP BY src"),
-    db.prepare("SELECT src, COUNT(*) going FROM rsvps GROUP BY src"),
+    db.prepare("SELECT src, SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps GROUP BY src"),
     db.prepare("SELECT slug, name, place, lat, lng, notes, created FROM posters ORDER BY created DESC"),
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM events WHERE kind='scan' GROUP BY day ORDER BY day DESC LIMIT 21`),
-    db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps GROUP BY day ORDER BY day DESC LIMIT 21`),
+    db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps WHERE COALESCE(status,'going')='going' GROUP BY day ORDER BY day DESC LIMIT 21`),
   ]);
-  const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0 }]));
-  for (const r of rsvpBySrc.results) (stat[r.src || ""] ??= { scans: 0, people: 0, last: null, going: 0 }).going = r.going;
-  const blank = { scans: 0, people: 0, going: 0, last: null };
+  const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0, maybe: 0 }]));
+  for (const r of rsvpBySrc.results) Object.assign(stat[r.src || ""] ??= { scans: 0, people: 0, last: null }, { going: r.going || 0, maybe: r.maybe || 0 });
+  const blank = { scans: 0, people: 0, going: 0, maybe: 0, last: null };
   const known = new Set(posters.results.map((p) => p.slug));
   const other = Object.entries(stat).filter(([k]) => !known.has(k))
     .map(([src, s]) => ({ src: src || null, ...s }));
   const rsvpDays = Object.fromEntries(dailyRsvp.results.map((r) => [r.day, r.n]));
   return {
     event: EVENT,
-    totals: { ...totals.results[0], going: rsvpTotal.results[0].going },
+    totals: { ...totals.results[0], going: rsvpTotal.results[0].going || 0, maybe: rsvpTotal.results[0].maybe || 0 },
     posters: posters.results.map((p) => ({ ...p, ...blank, ...stat[p.slug] })),
     other,
     daily: daily.results.reverse().map((d) => ({ day: d.day, scans: d.n, going: rsvpDays[d.day] || 0 })),
@@ -161,10 +182,34 @@ async function savePoster(db, b) {
   }
   const base = slugify(name) || "poster";
   slug = base;
-  for (let i = 2; await db.prepare("SELECT 1 FROM posters WHERE slug=?").bind(slug).first(); i++) slug = `${base}-${i}`;
+  for (let i = 2; slug === FRIENDS || await db.prepare("SELECT 1 FROM posters WHERE slug=?").bind(slug).first(); i++) slug = `${base}-${i}`;
   await db.prepare("INSERT INTO posters (slug, name, place, lat, lng, notes, created) VALUES (?,?,?,?,?,?,?)")
     .bind(slug, name, place, lat, lng, notes, Date.now()).run();
   return Response.json({ ok: true, slug });
+}
+
+// Make several numbered poster spots at once ("poster 1", "poster 2", …) with no location yet.
+// Numbering continues from the highest existing number for the same name.
+async function makeBatch(db, b) {
+  const count = Math.floor(Number(b.count));
+  if (!(count >= 1 && count <= 100)) return Response.json({ error: "Pick a number from 1 to 100." }, { status: 400 });
+  const prefix = String(b.prefix || "").trim().replace(/\s+/g, " ").slice(0, 60) || "poster";
+  const { results } = await db.prepare("SELECT slug, name FROM posters").all();
+  const slugs = new Set([FRIENDS, ...results.map((r) => r.slug)]);
+  const re = new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " (\\d+)$", "i");
+  let n = 1 + Math.max(0, ...results.map((r) => Number((r.name.match(re) || [])[1] || 0)));
+  const now = Date.now(), made = [], stmts = [];
+  for (let i = 0; i < count; i++, n++) {
+    const name = `${prefix} ${n}`;
+    const base = slugify(name) || "poster";
+    let slug = base;
+    for (let k = 2; slugs.has(slug); k++) slug = `${base}-${k}`;
+    slugs.add(slug); made.push(slug);
+    stmts.push(db.prepare("INSERT INTO posters (slug, name, place, lat, lng, notes, created) VALUES (?,?,?,?,?,?,?)")
+      .bind(slug, name, "", null, null, "", now + i));
+  }
+  await db.batch(stmts);
+  return Response.json({ ok: true, slugs: made });
 }
 
 // ── cookies & auth ──────────────────────────────────────────
@@ -173,16 +218,16 @@ const htmlHeaders = {
   "Cache-Control": "no-store",
   "X-Frame-Options": "DENY",
   "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  // CSP tuned to what the existing pages load: Google Fonts (public page), and
-  // Leaflet (unpkg) + qrcode-generator (cdnjs) + OpenStreetMap tiles (admin app).
+  "Referrer-Policy": "same-origin", // never sent to other sites; lets "/" tell a return from /about from a new scan
+  // CSP tuned to what the pages load: Google Fonts (public page), and Leaflet (unpkg),
+  // qrcode-generator + JSZip (cdnjs), jsQR (jsdelivr) and OpenStreetMap tiles (admin app).
   // Both pages use inline <script>/<style>, hence 'unsafe-inline'.
   "Content-Security-Policy": [
     "default-src 'self'",
     "img-src 'self' data: https://*.tile.openstreetmap.org",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
     "connect-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'none'",

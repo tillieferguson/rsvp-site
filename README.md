@@ -6,7 +6,9 @@ A one-page RSVP site for poster QR codes, plus a private back office. It runs as
 
 | URL | Who | What |
 | --- | --- | --- |
-| `/` | everyone | The page people land on after scanning. Each visit counts as a scan, and tapping "i'm in" counts as an RSVP. |
+| `/` | everyone | The page people land on after scanning. Each visit counts as a scan. Tapping "i'm in" or "maybe" counts as an RSVP, and people can change their answer or tap "never mind" to take it back. |
+| `/about` | everyone | The about page, opened from the yellow "?" in the top right corner. Its words are at the top of `src/about.js`. |
+| `/friends` | your friends | The same page, for texting to friends. Its visits and RSVPs are counted on their own in `/admin`, not as a poster. |
 | `/?p=corner-cafe` | everyone | The same page, but the scan is credited to the "corner-cafe" poster. |
 | `/event.ics` | everyone | The calendar file for Apple Calendar and others. Google Calendar uses a direct link. |
 | `/admin` | you | Password protected. Shows totals, a daily chart, a poster map and per-poster results. You add poster spots here and get each one's QR code. |
@@ -14,7 +16,7 @@ A one-page RSVP site for poster QR codes, plus a private back office. It runs as
 The scan counts skip link-preview bots, like the ones iMessage and Slack send when someone pastes the link. "Phones" means different devices: a phone that scans twice counts as 2 scans but 1 phone.
 
 ## Edit the event
-Change `src/event.js`.
+Change `src/event.js` for the name, date, time and place. The page's other words (the pitch and the "texts you could finally send" list) are at the top of `src/page.js`. The pictures and the grass photo are in `public/`.
 
 ## Deploy (one time)
 1. `npm i -g wrangler`, then `wrangler login`
@@ -28,9 +30,17 @@ The tables are created automatically on the first visit. To redeploy after chang
 **Custom domain:** in the Cloudflare dashboard, open Workers & Pages → rsvp → Settings → Domains & Routes → Add. Your domain needs to use Cloudflare for DNS. Set up the domain **before** you print QR codes, because the codes contain the full URL.
 
 ## Putting up posters
-1. Open `/admin` on your phone, then tap **+ add a poster spot**.
-2. Name the spot and tap **use my location**, or tap the map to place the pin.
-3. Save. You get that spot's QR code. Download it as a PNG or SVG and print it on that poster.
+**Print a stack now, pin them later.** Use this when you won't know exactly where each poster ends up.
+1. In `/admin`, tap **+ batch of QR codes**, pick how many, and tap **make QR codes**. They're named "poster 1", "poster 2" and so on.
+2. Tap **print sheet** to print them all on one page, with dashed lines to cut along. You can also download them all as PNGs in a zip. Each code has its name printed under it.
+3. Cut them out and glue one onto each poster.
+4. When a poster goes up, open `/admin` on your phone, tap **scan a poster to pin it**, and point the camera at that poster's code. Tap **pin it here** to save the spot where you're standing. You can also type where exactly, like "lamppost by the bodega".
+
+Need more later? Make another batch. The numbering carries on from the last one. **QR codes without a location** re-downloads or reprints the ones you haven't pinned yet.
+
+**One spot at a time.** Tap **+ add a poster spot**, name it, tap **use my location** or tap the map, then save to get its QR code.
+
+The camera and location only work over https, so use your deployed `workers.dev` address, not `localhost`, on your phone. The first time, allow camera and location access when the browser asks.
 
 ## Run locally
 `echo ADMIN_PASSWORD=testpw > .dev.vars && wrangler dev`, then open http://localhost:8787 and http://localhost:8787/admin

@@ -1,33 +1,64 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
 
-// Cutout PNGs scattered across the whole landing canvas (a full-page collage). The title/slip/button
-// sit on top (z-index) and may cover parts of people — that's intended. Positions are % of the canvas;
-// widths use clamp() so they scale on phone + desktop. Tune left/top/width/rotate per piece.
-// Each piece has a desktop position (l/t) and a separate, evenly-distributed mobile position (lm/tm),
-// swapped via a media query so the wide desktop layout and the tall phone layout each look balanced.
-const CUTOUTS = [
-  // desktop: all 11 (l/t,w).  mobile: fewer + bigger (lm/tm,wm); mob:false hides on phones.
-  { src: "/cutouts/totem.png",    w: "clamp(74px,12vw,148px)",  wm: "clamp(118px,31vw,178px)", r: -4, l: "3%",  t: "2%",   lm: "3%",  tm: "2%"  },
-  { src: "/cutouts/pleading.png", w: "clamp(90px,14vw,178px)",  wm: "clamp(128px,36vw,196px)", r: 4,  l: "72%", t: "2%",   lm: "50%", tm: "4%"  },
-  { src: "/cutouts/jump.png",     w: "clamp(78px,11vw,150px)",  r: -3, l: "22%", t: "20%", mob: false },
-  { src: "/cutouts/warding.png",  w: "clamp(62px,9vw,122px)",   r: 3,  l: "58%", t: "10%", mob: false },
-  { src: "/cutouts/heart.png",    w: "clamp(90px,14vw,168px)",  wm: "clamp(128px,36vw,196px)", r: -3, l: "76%", t: "73%",  lm: "44%", tm: "26%" },
-  { src: "/cutouts/stool.png",    w: "clamp(100px,15vw,195px)", r: -2, l: "14%", t: "44%", mob: false },
-  { src: "/cutouts/couch.png",    w: "clamp(118px,18vw,220px)", wm: "clamp(150px,44vw,224px)", r: -2, l: "46%", t: "54%",  lm: "4%",  tm: "44%" },
-  { src: "/cutouts/neck.png",     w: "clamp(86px,13vw,165px)",  wm: "clamp(118px,34vw,180px)", r: 3,  l: "77%", t: "40%",  lm: "58%", tm: "47%" },
-  { src: "/cutouts/scissors.png", w: "clamp(84px,13vw,160px)",  r: 8,  l: "60%", t: "64%", mob: false },
-  { src: "/cutouts/fight.png",    w: "clamp(110px,17vw,200px)", wm: "clamp(148px,43vw,212px)", r: 2,  l: "2%",  t: "70%",  lm: "3%",  tm: "66%" },
+// The page's words. Edit freely.
+const COPY = {
+  burst: "the grass isn't always greener",
+  lead: "chat with a stranger to dissect your communication materials.",
+  gather: "gather with us to write the texts you've been dreading in pursuit of human connection and community support. get advice from people who have literally no stake and want to hear your secrets for the drama.",
+  questions: [
+    "need to text your boss for a day off?",
+    "plotting how to break no-contact with your sapphic situationship?",
+    "bringing up to your work crush that you're ENM?",
+    "breaking up with your therapist?",
+    "telling your sister you don't want her boyfriend at your birthday?",
+  ],
+  write: "write the text you've been procrastinating. get to know a very specific slice of someone's lore. walk away with your texts sent and your secret out in the world.",
+  pull: "is the grass actually brown on both sides of the fence?",
+};
+
+// Desktop collage (640px and wider): pictures scattered over the whole first screen.
+// w = width, l = left, t = top (% of the first screen).
+const COLLAGE = [
+  { img: "totem",    w: "clamp(74px,12vw,148px)",  l: "3%",  t: "2%",  r: -4 },
+  { img: "pleading", w: "clamp(90px,14vw,178px)",  l: "72%", t: "2%",  r: 4 },
+  { img: "jump",     w: "clamp(78px,11vw,150px)",  l: "22%", t: "20%", r: -3 },
+  { img: "warding",  w: "clamp(62px,9vw,122px)",   l: "58%", t: "10%", r: 3 },
+  { img: "heart",    w: "clamp(90px,14vw,168px)",  l: "76%", t: "73%", r: -3 },
+  { img: "stool",    w: "clamp(100px,15vw,195px)", l: "14%", t: "44%", r: -2 },
+  { img: "couch",    w: "clamp(118px,18vw,220px)", l: "46%", t: "54%", r: -2 },
+  { img: "neck",     w: "clamp(86px,13vw,165px)",  l: "77%", t: "40%", r: 3 },
+  { img: "scissors", w: "clamp(84px,13vw,160px)",  l: "60%", t: "64%", r: 8 },
+  { img: "fight",    w: "clamp(110px,17vw,200px)", l: "2%",  t: "70%", r: 2 },
 ];
+// Phones (under 640px): no collage at the top; the pictures are scattered between the notes instead
+// (the <img class="mob"> and .pair elements in the pitch below).
+// One sticker per question, alternating sides (l / r) with a slight tilt.
+const question = (i, side, deg) => `<p class="sticker q ${side}" style="transform:rotate(${deg}deg)">${esc(COPY.questions[i])}</p>`;
+const mob = (n, style) => `<img class="mob" src="${cut(n)}" alt="" aria-hidden="true" style="${style}">`;
 
-// The public page: full-page human collage over a field, ransom-cut title on top.
-export function publicPage({ going, src }) {
+const cut = (n) => `/cutouts/${n}.png`;
+
+// Old-school yellow clip-art question mark: thick black outline, glossy gradient, white shine.
+const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="qm-fill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff59a"/><stop offset=".45" stop-color="#ffd60a"/><stop offset="1" stop-color="#f59e0b"/>
+  </linearGradient></defs>
+  <path d="M26 34 C26 10 74 8 74 34 C74 52 50 54 50 70 L50 76" fill="none" stroke="#121212" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="100" r="14" fill="#121212"/>
+  <path d="M26 34 C26 10 74 8 74 34 C74 52 50 54 50 70 L50 76" fill="none" stroke="url(#qm-fill)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="100" r="9" fill="url(#qm-fill)"/>
+  <path d="M27 31 C29 17 46 14 58 17" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+  <circle cx="46.5" cy="96.5" r="2.6" fill="#fff" opacity=".85"/>
+</svg>`;
+
+
+// The public page: paste-up stickers over a grass field.
+// status: null (hasn't answered), "going" or "maybe"
+export function publicPage({ status, src }) {
+  const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
-  const titleHtml = esc(EVENT.title).split(" ")
-    .map((w, i) => `<span class="w w${(i % 4) + 1}">${w}</span>`).join("");
-  const peopleHtml = CUTOUTS
-    .map((c) => `<img class="cut${c.mob === false ? " nomob" : ""}" src="${c.src}" alt="" aria-hidden="true" style="--w:${c.w}; --wm:${c.wm || c.w}; --l:${c.l}; --t:${c.t}; --lm:${c.lm || c.l}; --tm:${c.tm || c.t}; transform:rotate(${c.r}deg)">`).join("");
-
+  const words = EVENT.title.split(/\s+/).filter(Boolean);
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -37,51 +68,50 @@ export function publicPage({ going, src }) {
 <meta name="theme-color" content="#7a9a57">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
-    --display: "Archivo Black", Impact, Haettenschweiler, sans-serif;
-    --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
-    --type: "Courier Prime", "Courier New", ui-monospace, monospace;
-    --comic: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Marker Felt", cursive;
+    --display: "Special Elite", "Courier New", monospace;
+    --serif: "Special Elite", "Courier New", monospace;
+    --type: "Special Elite", "Courier New", monospace;
+    --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
   * { box-sizing: border-box; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
+  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body {
     margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
-    background: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), var(--paper) url("/field.jpg") center/cover fixed no-repeat;
+    background: var(--paper);
     padding-block: max(40px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-bottom));
     padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right));
   }
   main { width: 100%; display: flex; flex-direction: column; }
   .view { position: relative; }
-  #landing { display: block; }
-  .hero { position: relative; min-height: calc(100svh - 68px); display: flex; }
+  .hero { position: relative; display: flex; }
 
-  /* full-canvas scattered people */
   .people { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .cut { position: absolute; height: auto; user-select: none;
          left: var(--l); top: var(--t); width: var(--w);
          filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
-  /* readable content column on top of the collage */
   .content { position: relative; z-index: 3; width: 100%; max-width: 380px; margin: 0 auto;
              flex: 1; display: flex; flex-direction: column; gap: 18px; }
   .grow { flex: 1; min-height: 18px; }
 
-  .title { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
-           text-transform: uppercase; }
+  .title { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-transform: uppercase; }
   .title .w { display: inline-block; white-space: nowrap; background: var(--slip); color: var(--ink);
-              padding: 2px 10px 5px; font: 400 clamp(16px, 5.4vw, 38px)/.98 var(--display);
-              letter-spacing: -.03em; box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
+              padding: 2px 10px 5px; font: 400 clamp(22px, 7.6vw, 38px)/.98 var(--display);
+              letter-spacing: 0; box-shadow: 3px 3px 0 rgba(0,0,0,.28); }
   .title .w1 { transform: rotate(-2deg); }
-  .title .w2 { font-family: var(--serif); font-style: italic; letter-spacing: 0; text-transform: none;
-               align-self: flex-start; margin-left: 18%; transform: rotate(1.4deg); }
-  .title .w3 { background: var(--ink); color: var(--slip); align-self: flex-start; margin-left: 8%; transform: rotate(-3deg); }
-  .title .w4 { align-self: flex-start; transform: rotate(2deg); }
-  .tag { margin: 0; width: fit-content; max-width: 100%; font-style: italic; background: var(--slip); align-self: flex-start;
+  .title .w2 { font-family: var(--serif); font-style: normal; letter-spacing: 0; text-transform: none;
+               margin-left: 18%; transform: rotate(1.4deg); }
+  .title .w3 { background: var(--ink); color: var(--slip); margin-left: 8%; transform: rotate(-3deg); }
+  .title .w4 { transform: rotate(2deg); }
+  .tag { margin: 0; width: fit-content; max-width: 100%; font-style: normal; background: var(--slip); align-self: flex-start;
          font-size: clamp(12px, 3.5vw, 17px); padding: 3px 9px; transform: rotate(-1deg); box-shadow: 2px 2px 0 rgba(0,0,0,.18); }
   .grass { align-self: center; width: min(230px, 86%); margin: 6px auto 2px; display: grid; place-items: center;
            padding: 30px 26px; text-align: center; background: var(--slip); color: var(--ink);
@@ -89,20 +119,30 @@ export function publicPage({ going, src }) {
            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
-  /* description pitch below the flyer — stack of cream sticker boxes */
-  .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto;
-           padding: 26px max(18px, env(safe-area-inset-left)) 46px;
+  .pair, .mob { display: none; }
+  .dated { align-self: flex-start; }
+  .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
+
+  .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 26px 0 46px;
            display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
   .sticker { margin: 0; width: fit-content; max-width: 100%; background: var(--slip); color: var(--ink);
-             padding: 8px 13px; font: 400 clamp(14px, 3.8vw, 17px)/1.32 var(--type);
-             box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
+             padding: 8px 13px; font: 400 clamp(14px, 3.8vw, 17px)/1.32 var(--type); box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
   .sticker:nth-of-type(odd)  { transform: rotate(-1.1deg); align-self: flex-start; }
   .sticker:nth-of-type(even) { transform: rotate(1deg);   align-self: flex-end; }
   .sticker.lead { align-self: flex-start; transform: rotate(-1.4deg); padding: 8px 14px;
-                  font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+                  font: 400 clamp(19px, 5.2vw, 27px)/1.06 var(--display); text-transform: uppercase; letter-spacing: 0; }
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
-                  font-family: var(--serif); font-style: italic; font-size: clamp(16px, 4.4vw, 22px); }
-  .pitch .btn { align-self: stretch; margin-top: 8px; position: relative; z-index: 2; }
+                  font-family: var(--serif); font-style: normal; font-size: clamp(16px, 4.4vw, 22px); }
+  .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
+            top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
+  .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
+  .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
+  .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+  #going .kicker { max-width: calc(100% - 64px); }
+  .sticker.q.l { align-self: flex-start; }
+  .sticker.q.r { align-self: flex-end; }
+
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
 
@@ -113,9 +153,10 @@ export function publicPage({ going, src }) {
   .slip p { margin: 0; }
   .slip.big { margin-top: 24px; padding: 14px 18px 6px; transform: rotate(-2deg); }
   .slip.big::before { left: auto; right: 28px; transform: rotate(5deg); }
-  .stamp { display: block; font: 400 clamp(64px, 22vw, 86px)/.9 var(--display); text-transform: uppercase; }
+  .stamp { display: block; font: 400 clamp(52px, 17vw, 86px)/.9 var(--display); text-transform: uppercase; }
   .kicker { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink);
             background: var(--slip); align-self: flex-start; padding: 4px 8px; }
+  #going .content { min-height: calc(100svh - 68px); }
 
   .btn { display: block; width: 100%; text-align: center; text-decoration: none; cursor: pointer;
          font: 700 17px/1.2 var(--type); padding: 16px; border: 2px solid var(--ink); color: var(--ink); background: var(--slip); }
@@ -124,13 +165,27 @@ export function publicPage({ going, src }) {
   .btn:active { transform: translateY(2px); }
   .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .cal { display: grid; gap: 12px; }
+  .btn.back { margin-top: 6px; border-style: dashed; }
+  .answer, .change { align-self: stretch; display: grid; gap: 10px; }
+  .pitch .answer { margin-top: 8px; position: relative; z-index: 2; }
+  .count-note { margin: 0; justify-self: center; text-align: center; background: var(--slip); padding: 4px 10px;
+                font-size: 14px; line-height: 1.35; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); }
+  .change { margin-top: 18px; }
   [hidden] { display: none !important; }
 
   @media (max-width: 639px) {
-    .cut { left: var(--lm); top: var(--tm); width: var(--wm); }
-    .cut.nomob { display: none; }
+    .people, .hero .grow { display: none; }
+    .hero .grass { margin-bottom: 18px; }
+    .sticker.q { max-width: 80%; }
+    .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
+    .mob { display: block; }
+    .dated { position: relative; display: flex; align-self: stretch; }
+    .dated .slip { position: relative; z-index: 2; }
+    .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
+    .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
   }
   @media (min-width: 640px) {
+    .hero { min-height: calc(100svh - 68px); }
     .content { max-width: 540px; }
     .title .w { font-size: clamp(42px, 5.4vw, 56px); }
     .grass { font-size: 16px; width: 250px; }
@@ -141,61 +196,103 @@ export function publicPage({ going, src }) {
   }
 </style>
 </head><body>
+<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
-  <section class="view" id="landing" ${going ? "hidden" : ""}>
+  <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
-      <div class="people" aria-hidden="true">${peopleHtml}</div>
+      <div class="people" aria-hidden="true">${COLLAGE.map((c) =>
+        `<img class="cut" src="${cut(c.img)}" alt="" style="--w:${c.w}; --l:${c.l}; --t:${c.t}; transform:rotate(${c.r}deg)">`).join("")}</div>
       <div class="content">
-        <h1 class="title">${titleHtml}</h1>
-        <p class="grass">the grass isn't always greener</p>
+        <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
+        <p class="grass">${esc(COPY.burst)}</p>
         <div class="grow"></div>
-        <div class="slip">
-          <p><b>${esc(day)}</b> · ${esc(time)}</p>
-          <p>${esc(EVENT.where)}</p>
+        <div class="dated">
+          <div class="slip">
+            <p><b>${esc(day)}</b> · ${esc(time)}</p>
+            <p>${esc(EVENT.where)}</p>
+          </div>
+          <img class="mob scissors" src="${cut("scissors")}" alt="" aria-hidden="true">
         </div>
       </div>
     </div>
     <div class="pitch">
-      <p class="sticker lead">chat with a stranger to dissect your communication materials.</p>
-      <p class="sticker">gather with us to write the texts you've been dreading in pursuit of human connection and community support. get advice from people who have literally no stake and want to hear your secrets for the drama.</p>
-      <p class="sticker">write the text you've been procrastinating. get to know a very specific slice of someone's lore. walk away with your texts sent and your secret out in the world.</p>
-      <p class="sticker pull">is the grass actually brown on both sides of the fence?</p>
-      <p class="sticker">need to text your boss for a day off?</p>
-      <p class="sticker">plotting how to break no-contact with your sapphic situationship?</p>
-      <p class="sticker">bringing up to your work crush that you're ENM?</p>
-      <p class="sticker">breaking up with your therapist?</p>
-      <p class="sticker">telling your sister you don't want her boyfriend at your birthday?</p>
-      <button class="btn solid big rsvp" type="button">i'm in</button>
-      <img class="bieb" src="/cutouts/praying.png" alt="" aria-hidden="true">
+      <p class="sticker lead">${esc(COPY.lead)}</p>
+      ${mob("warding", "width:30%; align-self:flex-end; margin-right:6%; transform:rotate(5deg)")}
+      <p class="sticker">${esc(COPY.gather)}</p>
+      ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
+      ${question(0, "r", 1.6)}
+      ${question(1, "l", -1.2)}
+      <div class="pair" aria-hidden="true"><img src="${cut("jump")}" alt="" style="width:40%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:36%; transform:rotate(3deg)"></div>
+      ${question(2, "r", -.8)}
+      ${question(3, "l", 1.8)}
+      ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
+      ${question(4, "l", -1.5)}
+      <p class="sticker">${esc(COPY.write)}</p>
+      ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
+      <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
+      <p class="sticker pull">${esc(COPY.pull)}</p>
+      ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
+      <div class="answer">
+        <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
+        <button class="btn rsvp" type="button" data-status="maybe">maybe</button>
+        <p class="count-note" id="count-note">(we're using this to keep count btw, not tracking you)</p>
+      </div>
+      <img class="bieb" src="${cut("praying")}" alt="" aria-hidden="true">
     </div>
   </section>
 
-  <section class="view" id="going" ${going ? "" : "hidden"} aria-live="polite">
+  <section class="view" id="going" ${answered ? "" : "hidden"} aria-live="polite">
     <div class="content">
       <div class="kicker">${esc(EVENT.title)} · ${esc(day)} · ${esc(time)}</div>
-      <div class="slip big"><span class="stamp">you're<br>going.</span></div>
-      <p class="tag">${esc(EVENT.details)}<br>${esc(EVENT.where)}</p>
+      <div class="slip big"><span class="stamp" id="stamp">${status === "maybe" ? "you're a<br>maybe." : "you're<br>going."}</span></div>
+      <p class="tag">${EVENT.details ? esc(EVENT.details) + "<br>" : ""}${esc(EVENT.where)}</p>
       <div class="grow"></div>
       <div class="cal">
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
       </div>
+      <div class="change">
+        <p class="count-note">changed your mind?</p>
+        <button class="btn" type="button" id="now-going" ${status === "maybe" ? "" : "hidden"}>actually, i'm in</button>
+        <button class="btn" type="button" id="never-mind">never mind, i can't come</button>
+        <button class="btn back" type="button" id="see-invite">← back to the invite</button>
+      </div>
     </div>
   </section>
 </main>
 <script>
-  async function rsvp(btn) {
-    btn.disabled = true; btn.textContent = "…";
-    try {
-      const r = await fetch("/rsvp", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ p: ${JSON.stringify(src).replace(/</g, "\\u003c")} }) });
-      if (!r.ok) throw 0;
-      document.getElementById("landing").hidden = true;
-      document.getElementById("going").hidden = false;
-      scrollTo(0, 0);
-    } catch { btn.disabled = false; btn.textContent = "try again"; }
+  const SRC = ${JSON.stringify(src).replace(/</g, "\\u003c")};
+  const $ = (id) => document.getElementById(id);
+  const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then((r) => { if (!r.ok) throw 0; });
+
+  function show(status) {
+    const answered = status === "going" || status === "maybe";
+    $("landing").hidden = answered; $("going").hidden = !answered;
+    if (answered) {
+      $("stamp").innerHTML = status === "maybe" ? "you're a<br>maybe." : "you're<br>going.";
+      $("now-going").hidden = status !== "maybe";
+    }
+    scrollTo(0, 0);
   }
-  document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => rsvp(b)));
+  async function answer(btn, status) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "…";
+    try { await post("/rsvp", { p: SRC, status }); show(status); }
+    catch { btn.textContent = "try again"; btn.disabled = false; return; }
+    btn.textContent = label; btn.disabled = false;
+  }
+  document.querySelectorAll(".rsvp").forEach((b) => b.addEventListener("click", () => answer(b, b.dataset.status)));
+  $("now-going").addEventListener("click", (e) => answer(e.currentTarget, "going"));
+  $("never-mind").addEventListener("click", async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "…";
+    try {
+      await post("/rsvp/cancel", {});
+      $("count-note").textContent = "ok, you're off the list";
+      show(null);
+    } catch { b.textContent = "try again"; }
+    b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
+  });
+  $("see-invite").addEventListener("click", () => show(null));
 </script>
 </body></html>`;
 }

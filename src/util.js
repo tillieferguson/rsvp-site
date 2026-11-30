@@ -40,7 +40,7 @@ export function googleCalLink() {
     action: "TEMPLATE",
     text: EVENT.title,
     dates: `${icsStamp(localToDate(EVENT.start))}/${icsStamp(localToDate(EVENT.end))}`,
-    details: `${EVENT.tagline}\n\n${EVENT.details}`,
+    details: [EVENT.tagline, EVENT.details].filter(Boolean).join("\n\n"),
     location: EVENT.where,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
@@ -54,7 +54,7 @@ export function ics(host) {
     `UID:${start}@${e(host)}`, `DTSTAMP:${icsStamp(new Date())}`,
     `DTSTART:${start}`, `DTEND:${icsStamp(localToDate(EVENT.end))}`,
     `SUMMARY:${e(EVENT.title)}`, `LOCATION:${e(EVENT.where)}`,
-    `DESCRIPTION:${e(EVENT.tagline + "\n\n" + EVENT.details)}`,
+    `DESCRIPTION:${e([EVENT.tagline, EVENT.details].filter(Boolean).join("\n\n"))}`,
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

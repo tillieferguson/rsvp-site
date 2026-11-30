@@ -2,6 +2,7 @@ name = "rsvp"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
+# Pictures and the grass photo, served as-is from ./public (e.g. /field.jpg, /cutouts/heart.png).
 [assets]
 directory = "./public"
 
