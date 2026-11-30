@@ -3,6 +3,17 @@ import { EVENT } from "./event.js";
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Constant-time string compare. Returns false fast only on length mismatch;
+// otherwise XOR-accumulates over all chars so timing does not reveal where they differ.
+export function timingSafeEqual(a, b) {
+  a = String(a ?? "");
+  b = String(b ?? "");
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 export const slugify = (s) =>
   String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -36,11 +47,11 @@ export function googleCalLink() {
 }
 
 export function ics(host) {
-  const e = (s) => s.replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+  const e = (s) => String(s ?? "").replace(/[\\,;]/g, (c) => "\\" + c).replace(/\r\n|\r|\n/g, "\\n");
   const start = icsStamp(localToDate(EVENT.start));
   return [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//rsvp//EN", "BEGIN:VEVENT",
-    `UID:${start}@${host}`, `DTSTAMP:${icsStamp(new Date())}`,
+    `UID:${start}@${e(host)}`, `DTSTAMP:${icsStamp(new Date())}`,
     `DTSTART:${start}`, `DTEND:${icsStamp(localToDate(EVENT.end))}`,
     `SUMMARY:${e(EVENT.title)}`, `LOCATION:${e(EVENT.where)}`,
     `DESCRIPTION:${e(EVENT.tagline + "\n\n" + EVENT.details)}`,

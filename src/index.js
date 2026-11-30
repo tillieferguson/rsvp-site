@@ -1,5 +1,5 @@
 import { EVENT } from "./event.js";
-import { ics, slugify, tzOffsetMs } from "./util.js";
+import { ics, slugify, tzOffsetMs, timingSafeEqual } from "./util.js";
 import { publicPage } from "./page.js";
 import { loginPage, adminApp } from "./admin.js";
 
@@ -13,14 +13,19 @@ export default {
     await ensureSchema(env.DB);
 
     // ── public ──────────────────────────────────────────────
+    // SECURITY: rate-limiting for "/" and "/rsvp" is intentionally left to the
+    // Cloudflare WAF (dashboard rate-limiting rules) rather than done in code —
+    // a D1 write per public request would add cost/latency on the hot path.
     if (path === "/" && req.method === "GET") {
       const v = visitor(req);
       const src = cleanSrc(url.searchParams.get("p"));
-      if (!BOT.test(req.headers.get("User-Agent") || "")) {
+      const preview = url.searchParams.get("view"); // "landing" | "going" — force a view for previewing
+      if (!preview && !BOT.test(req.headers.get("User-Agent") || "")) {
         await env.DB.prepare("INSERT INTO events (kind, visitor, src, ts) VALUES ('scan', ?, ?, ?)")
           .bind(v.id, src, Date.now()).run();
       }
-      const going = !!(await env.DB.prepare("SELECT 1 FROM rsvps WHERE visitor = ?").bind(v.id).first());
+      const rsvped = !!(await env.DB.prepare("SELECT 1 FROM rsvps WHERE visitor = ?").bind(v.id).first());
+      const going = preview === "going" ? true : preview === "landing" ? false : rsvped;
       return withVisitor(new Response(publicPage({ going, src }), { headers: htmlHeaders }), v);
     }
 
@@ -40,23 +45,42 @@ export default {
     // ── private ─────────────────────────────────────────────
     if (path === "/admin" || path.startsWith("/admin/")) {
       if (!env.ADMIN_PASSWORD) return new Response("Set ADMIN_PASSWORD first: wrangler secret put ADMIN_PASSWORD", { status: 503 });
-      const token = await sessionToken(env.ADMIN_PASSWORD);
 
       if (path === "/admin/login" && req.method === "POST") {
+        const ip = req.headers.get("CF-Connecting-IP") || "";
+        const now = Math.floor(Date.now() / 1000);
+        const rec = await env.DB.prepare("SELECT fails, locked_until FROM login_attempts WHERE ip = ?").bind(ip).first();
+        if (rec && rec.locked_until > now) {
+          const retry = rec.locked_until - now;
+          return new Response(loginPage("too many attempts — try again later"), {
+            status: 429, headers: { ...htmlHeaders, "Retry-After": String(retry) } });
+        }
         const form = await req.formData();
-        if (String(form.get("password") || "") !== env.ADMIN_PASSWORD) {
+        // Constant-time compare of fixed-length digests: never leaks the password length.
+        const submitted = await pwDigest(String(form.get("password") || ""));
+        const actual = await pwDigest(env.ADMIN_PASSWORD);
+        if (!timingSafeEqual(submitted, actual)) {
+          const fails = (rec ? rec.fails : 0) + 1;
+          // After 5 failures, lock with exponential backoff capped at 15 minutes.
+          const locked_until = fails >= 5 ? now + Math.min(15 * 60, 60 * 2 ** (fails - 5)) : 0;
+          await env.DB.prepare(
+            "INSERT INTO login_attempts (ip, fails, locked_until) VALUES (?, ?, ?) " +
+            "ON CONFLICT(ip) DO UPDATE SET fails = excluded.fails, locked_until = excluded.locked_until")
+            .bind(ip, fails, locked_until).run();
           await new Promise((r) => setTimeout(r, 800));
           return new Response(loginPage("wrong password"), { status: 401, headers: htmlHeaders });
         }
+        await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ?").bind(ip).run();
+        const { token, exp } = await createSessionToken(env.ADMIN_PASSWORD);
         return new Response(null, { status: 303, headers: { Location: "/admin",
-          "Set-Cookie": `s=${token}; Path=/admin; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+          "Set-Cookie": `s=${token}; Path=/admin; Max-Age=${exp - now}; HttpOnly; Secure; SameSite=Strict` } });
       }
       if (path === "/admin/logout") {
         return new Response(null, { status: 303, headers: { Location: "/admin",
           "Set-Cookie": "s=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });
       }
 
-      const authed = getCookie(req, "s") === token;
+      const authed = await verifySessionToken(getCookie(req, "s"), env.ADMIN_PASSWORD);
       if (!authed) {
         return path === "/admin"
           ? new Response(loginPage(), { headers: htmlHeaders })
@@ -86,13 +110,16 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, kind TEXT, visitor TEXT, src TEXT, ts INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS rsvps (visitor TEXT PRIMARY KEY, src TEXT, ts INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS posters (slug TEXT PRIMARY KEY, name TEXT NOT NULL, place TEXT, lat REAL, lng REAL, notes TEXT, created INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT PRIMARY KEY, fails INTEGER, locked_until INTEGER)"),
     db.prepare("CREATE INDEX IF NOT EXISTS events_src ON events (src)"),
   ]);
   schemaReady = true;
 }
 
 async function dashboard(db) {
-  const off = Math.round(tzOffsetMs() / 1000);
+  // off is interpolated directly into SQL below, so it must be a safe integer.
+  let off = Math.round(tzOffsetMs() / 1000);
+  if (!Number.isInteger(off)) off = 0;
   const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp] = await db.batch([
     db.prepare("SELECT COUNT(*) scans, COUNT(DISTINCT visitor) people FROM events WHERE kind='scan'"),
     db.prepare("SELECT COUNT(*) going FROM rsvps"),
@@ -141,7 +168,27 @@ async function savePoster(db, b) {
 }
 
 // ── cookies & auth ──────────────────────────────────────────
-const htmlHeaders = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" };
+const htmlHeaders = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  // CSP tuned to what the existing pages load: Google Fonts (public page), and
+  // Leaflet (unpkg) + qrcode-generator (cdnjs) + OpenStreetMap tiles (admin app).
+  // Both pages use inline <script>/<style>, hence 'unsafe-inline'.
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "img-src 'self' data: https://*.tile.openstreetmap.org",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://unpkg.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+  ].join("; "),
+};
 
 function getCookie(req, name) {
   const m = (req.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
@@ -155,8 +202,42 @@ function withVisitor(res, v) {
   if (v.isNew) res.headers.append("Set-Cookie", `v=${v.id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
   return res;
 }
-async function sessionToken(password) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("rsvp-admin-session"));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const SESSION_TTL = 2592000; // 30 days, in seconds
+
+const b64url = (s) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlToStr = (s) => atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+
+// HMAC-SHA256(key, msg) returned as a base64url string.
+async function hmacSign(secret, msg) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
+  let bin = "";
+  const bytes = new Uint8Array(sig);
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return b64url(bin);
+}
+
+// Fixed-length keyed digest of a password, for constant-time comparison without leaking length.
+const pwDigest = (password) => hmacSign("rsvp-pw-compare", String(password ?? ""));
+
+// Signed, self-expiring session token: base64url(payload) "." base64url(HMAC(password, payloadJson)).
+// No server-side storage; the nonce makes each login's token distinct.
+async function createSessionToken(password) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL;
+  const payloadJson = JSON.stringify({ exp, nonce: crypto.randomUUID() });
+  const sig = await hmacSign(password, payloadJson);
+  return { token: b64url(payloadJson) + "." + sig, exp };
+}
+
+async function verifySessionToken(token, password) {
+  if (!token || typeof token !== "string") return false;
+  const dot = token.indexOf(".");
+  if (dot < 1 || dot === token.length - 1) return false;
+  let payloadJson;
+  try { payloadJson = b64urlToStr(token.slice(0, dot)); } catch { return false; }
+  const expected = await hmacSign(password, payloadJson);
+  if (!timingSafeEqual(token.slice(dot + 1), expected)) return false; // verify signature first
+  let payload;
+  try { payload = JSON.parse(payloadJson); } catch { return false; }
+  return !!payload && typeof payload.exp === "number" && payload.exp > Math.floor(Date.now() / 1000);
 }

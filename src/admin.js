@@ -110,6 +110,17 @@ export function adminApp({ origin }) {
   dialog::backdrop { background:rgba(18,18,18,.55); }
   .qr { background:#fff; padding:10px; }
   .qr svg { display:block; width:100%; height:auto; }
+  #print-sheet { display:none; }
+  @media print {
+    @page { margin: 12mm; }
+    body > *:not(#print-sheet) { display:none !important; }
+    #print-sheet { display:grid !important; grid-template-columns: repeat(var(--cols,3), 1fr); gap: 6mm; }
+    .qr-cell { break-inside: avoid; page-break-inside: avoid; display:flex; flex-direction:column; align-items:center;
+               border:1px dashed #999; border-radius:4px; padding:6mm 3mm; background:#fff; color:#000; }
+    .qr-cell .lbl { font:700 15px/1.15 sans-serif; text-align:center; margin:0 0 3mm; overflow-wrap:anywhere; }
+    .qr-cell svg { width:100%; max-width:46mm; height:auto; }
+    .qr-cell .sub { font:400 9px/1.3 monospace; text-align:center; word-break:break-all; color:#444; margin-top:2mm; }
+  }
   .toast { position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--paper); padding:10px 16px; font-weight:700; z-index:2000; }
 </style></head><body>
 <main>
@@ -145,6 +156,7 @@ export function adminApp({ origin }) {
     <h2 id="h-posters">posters <small id="poster-count"></small></h2>
     <div class="tools">
       <button class="solid" id="add-toggle" type="button">+ add a poster spot</button>
+      <button id="print-qr" type="button">print QR sheet</button>
       <label for="sort" style="display:flex;align-items:center;gap:8px;font-weight:400">sort
         <select id="sort"><option value="scans">most scans</option><option value="rate">best RSVP rate</option><option value="new">newest</option><option value="name">name</option></select>
       </label>
@@ -177,6 +189,8 @@ export function adminApp({ origin }) {
     <div class="tablewrap"><table><thead><tr><th>link</th><th>scans</th><th>phones</th><th>going</th></tr></thead><tbody id="other"></tbody></table></div>
   </section>
 </main>
+
+<div id="print-sheet" aria-hidden="true"></div>
 
 <dialog id="qr-dialog" aria-labelledby="qr-title">
   <div style="display:grid;gap:12px">
@@ -362,6 +376,18 @@ $("qr-png").addEventListener("click", () => {
 });
 $("qr-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(posterUrl(current.slug)); toast("link copied"); } catch { toast("couldn't copy. select the link above."); } });
 $("qr-close").addEventListener("click", () => $("qr-dialog").close());
+
+// print every poster's QR on one sheet (label + short id under each), for sticker paper / cut-outs
+$("print-qr").addEventListener("click", () => {
+  if (!window.qrcode) return toast("QR maker didn't load. refresh and try again.");
+  const ps = (DATA && DATA.posters) || [];
+  if (!ps.length) return toast("add some poster spots first.");
+  $("print-sheet").replaceChildren(...ps.map((p) => {
+    const box = h("div", { class: "qr-img" }); box.innerHTML = qrSvg(posterUrl(p.slug)); // our own URL, generated locally
+    return h("div", { class: "qr-cell" }, h("div", { class: "lbl" }, p.name), box, h("div", { class: "sub" }, p.slug));
+  }));
+  setTimeout(() => window.print(), 60);
+});
 
 load();
 setInterval(() => { if (!document.hidden && $("add").hidden) load(); }, 60000);
