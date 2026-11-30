@@ -6,6 +6,7 @@ import { aboutPage } from "./about.js";
 
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|slackbot|whatsapp|telegram|discord|embedly|vkshare|skypeuripreview|bitlybot|curl|wget|python-requests|headless/i;
 const FRIENDS = "friends";
+const TEA_LIMIT = 5;
 const cleanSrc = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
 
 export default {
@@ -32,7 +33,8 @@ export default {
       const row = await env.DB.prepare("SELECT status FROM rsvps WHERE visitor = ?").bind(v.id).first();
       const saved = row ? row.status || "going" : null;
       const status = preview === "going" || preview === "maybe" ? preview : preview === "landing" ? null : saved;
-      return withVisitor(new Response(publicPage({ status, src }), { headers: htmlHeaders }), v);
+      const peeks = (await env.DB.prepare("SELECT text FROM tea WHERE shown = 1 ORDER BY id DESC LIMIT 8").all()).results.map((r) => r.text);
+      return withVisitor(new Response(publicPage({ status, src, peeks }), { headers: htmlHeaders }), v);
     }
 
     if (path === "/rsvp" && req.method === "POST") {
@@ -47,6 +49,22 @@ export default {
 
     if (path === "/about" && req.method === "GET") {
       return new Response(aboutPage(), { headers: htmlHeaders });
+    }
+
+    // Anonymous "tea": stored with no visitor id, and the time rounded to the hour so it can't be
+    // matched to an RSVP. tea_limits only counts submissions per phone (max 5) to stop spam.
+    if (path === "/tea" && req.method === "POST") {
+      const v = visitor(req);
+      const body = await req.json().catch(() => ({}));
+      const text = String(body.text || "").replace(/\s+/g, " ").trim().slice(0, 280);
+      if (text.length < 2) return withVisitor(Response.json({ error: "write a little more" }, { status: 400 }), v);
+      const used = await env.DB.prepare("SELECT n FROM tea_limits WHERE visitor = ?").bind(v.id).first();
+      if (used && used.n >= TEA_LIMIT) return withVisitor(Response.json({ error: "limit" }, { status: 429 }), v);
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO tea (text, ts, shown) VALUES (?, ?, 0)").bind(text, Math.floor(Date.now() / 3600000) * 3600000),
+        env.DB.prepare("INSERT INTO tea_limits (visitor, n) VALUES (?, 1) ON CONFLICT(visitor) DO UPDATE SET n = n + 1").bind(v.id),
+      ]);
+      return withVisitor(Response.json({ ok: true }), v);
     }
 
     if (path === "/rsvp/cancel" && req.method === "POST") {
@@ -108,6 +126,16 @@ export default {
       if (path === "/admin") return new Response(adminApp({ origin: url.origin }), { headers: htmlHeaders });
       if (path === "/admin/api/data" && req.method === "GET") return Response.json(await dashboard(env.DB));
       if (path === "/admin/api/posters" && req.method === "POST") return savePoster(env.DB, await req.json().catch(() => ({})));
+      const tm = path.match(/^\/admin\/api\/tea\/(\d{1,12})$/);
+      if (tm && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        await env.DB.prepare("UPDATE tea SET shown = ? WHERE id = ?").bind(b.shown ? 1 : 0, Number(tm[1])).run();
+        return Response.json({ ok: true });
+      }
+      if (tm && req.method === "DELETE") {
+        await env.DB.prepare("DELETE FROM tea WHERE id = ?").bind(Number(tm[1])).run();
+        return Response.json({ ok: true });
+      }
       if (path === "/admin/api/posters/batch" && req.method === "POST") return makeBatch(env.DB, await req.json().catch(() => ({})));
       const m = path.match(/^\/admin\/api\/posters\/([a-z0-9-]{1,40})$/);
       if (m && req.method === "DELETE") {
@@ -130,6 +158,8 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS rsvps (visitor TEXT PRIMARY KEY, src TEXT, ts INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS posters (slug TEXT PRIMARY KEY, name TEXT NOT NULL, place TEXT, lat REAL, lng REAL, notes TEXT, created INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT PRIMARY KEY, fails INTEGER, locked_until INTEGER)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS tea (id INTEGER PRIMARY KEY, text TEXT NOT NULL, ts INTEGER, shown INTEGER NOT NULL DEFAULT 0)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS tea_limits (visitor TEXT PRIMARY KEY, n INTEGER NOT NULL)"),
     db.prepare("CREATE INDEX IF NOT EXISTS events_src ON events (src)"),
   ]);
   // Added later: "going" or "maybe". Older rows have no status and count as going.
@@ -141,7 +171,7 @@ async function dashboard(db) {
   // off is interpolated directly into SQL below, so it must be a safe integer.
   let off = Math.round(tzOffsetMs() / 1000);
   if (!Number.isInteger(off)) off = 0;
-  const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp] = await db.batch([
+  const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp, tea] = await db.batch([
     db.prepare("SELECT COUNT(*) scans, COUNT(DISTINCT visitor) people FROM events WHERE kind='scan'"),
     db.prepare("SELECT SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps"),
     db.prepare("SELECT src, COUNT(*) scans, COUNT(DISTINCT visitor) people, MAX(ts) last FROM events WHERE kind='scan' GROUP BY src"),
@@ -149,6 +179,7 @@ async function dashboard(db) {
     db.prepare("SELECT slug, name, place, lat, lng, notes, created FROM posters ORDER BY created DESC"),
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM events WHERE kind='scan' GROUP BY day ORDER BY day DESC LIMIT 21`),
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps WHERE COALESCE(status,'going')='going' GROUP BY day ORDER BY day DESC LIMIT 21`),
+    db.prepare("SELECT id, text, ts, shown FROM tea ORDER BY id DESC LIMIT 300"),
   ]);
   const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0, maybe: 0 }]));
   for (const r of rsvpBySrc.results) Object.assign(stat[r.src || ""] ??= { scans: 0, people: 0, last: null }, { going: r.going || 0, maybe: r.maybe || 0 });
@@ -163,6 +194,7 @@ async function dashboard(db) {
     posters: posters.results.map((p) => ({ ...p, ...blank, ...stat[p.slug] })),
     other,
     daily: daily.results.reverse().map((d) => ({ day: d.day, scans: d.n, going: rsvpDays[d.day] || 0 })),
+    tea: tea.results,
   };
 }
 

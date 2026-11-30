@@ -55,7 +55,7 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 
 // The public page: paste-up stickers over a grass field.
 // status: null (hasn't answered), "going" or "maybe"
-export function publicPage({ status, src }) {
+export function publicPage({ status, src, peeks = [] }) {
   const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
   const words = EVENT.title.split(/\s+/).filter(Boolean);
@@ -171,6 +171,18 @@ export function publicPage({ status, src }) {
   .count-note { margin: 0; justify-self: center; text-align: center; background: var(--slip); padding: 4px 10px;
                 font-size: 14px; line-height: 1.35; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); }
   .change { margin-top: 18px; }
+  .peeks { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 6px 0; }
+  .sticker.peek-head { background: var(--ink); color: var(--slip); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg); }
+  .sticker.peek { max-width: 86%; }
+  .sticker.peek.r { align-self: flex-end; }
+  .tea { align-self: stretch; display: grid; gap: 8px; margin-top: 18px; background: var(--slip); padding: 14px 16px;
+         box-shadow: 3px 3px 0 rgba(0,0,0,.2); transform: rotate(-.8deg); }
+  .tea label { font-size: 19px; text-transform: uppercase; }
+  .tea label span { text-transform: none; font-size: 15px; }
+  .tea-hint { margin: 0; font-size: 14px; line-height: 1.35; }
+  .tea textarea { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
+                  width: 100%; resize: vertical; border-radius: 0; }
+  .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
   @media (max-width: 639px) {
@@ -232,6 +244,10 @@ export function publicPage({ status, src }) {
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
       <p class="sticker pull">${esc(COPY.pull)}</p>
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
+      ${peeks.length ? `<div class="peeks">
+        <p class="sticker peek-head">sneak peeks: tea people are bringing</p>
+        ${peeks.map((t, i) => `<p class="sticker peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
+      </div>` : ""}
       <div class="answer">
         <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
         <button class="btn rsvp" type="button" data-status="maybe">maybe</button>
@@ -251,6 +267,13 @@ export function publicPage({ status, src }) {
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
       </div>
+      <form class="tea" id="tea-form">
+        <label for="tea-text">spill your tea <span>(anonymous)</span></label>
+        <p class="tea-hint">what drama are you bringing? no names, we can't see who sent it. we might post some as sneak peeks.</p>
+        <textarea id="tea-text" maxlength="280" rows="3" required></textarea>
+        <button class="btn" type="submit" id="tea-send">send it</button>
+        <p class="tea-hint" id="tea-note" role="status" hidden></p>
+      </form>
       <div class="change">
         <p class="count-note">changed your mind?</p>
         <button class="btn" type="button" id="now-going" ${status === "maybe" ? "" : "hidden"}>actually, i'm in</button>
@@ -293,6 +316,18 @@ export function publicPage({ status, src }) {
     b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
   });
   $("see-invite").addEventListener("click", () => show(null));
+  $("tea-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("tea-send"), note = $("tea-note"), box = $("tea-text");
+    btn.disabled = true; btn.textContent = "…";
+    try {
+      const r = await fetch("/tea", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: box.value }) });
+      if (r.status === 429) { note.textContent = "that's plenty of tea from one phone. save the rest for the night."; box.disabled = true; btn.hidden = true; }
+      else if (!r.ok) throw 0;
+      else { note.textContent = "got it. can't wait. got more? send another."; box.value = ""; }
+    } catch { note.textContent = "didn't go through. try again?"; }
+    note.hidden = false; btn.disabled = false; btn.textContent = "send it";
+  });
 </script>
 </body></html>`;
 }
