@@ -117,6 +117,17 @@ export function adminApp({ origin }) {
   dialog::backdrop { background:rgba(18,18,18,.55); }
   .qr { background:#fff; padding:10px; }
   .qr svg { display:block; width:100%; height:auto; }
+  #print-sheet { display:none; }
+  @media print {
+    @page { margin: 12mm; }
+    body > *:not(#print-sheet) { display:none !important; }
+    #print-sheet { display:grid !important; grid-template-columns: repeat(var(--cols,3), 1fr); gap: 6mm; }
+    .qr-cell { break-inside: avoid; page-break-inside: avoid; display:flex; flex-direction:column; align-items:center;
+               border:1px dashed #999; border-radius:4px; padding:6mm 3mm; background:#fff; color:#000; }
+    .qr-cell .lbl { font:700 15px/1.15 sans-serif; text-align:center; margin:0 0 3mm; overflow-wrap:anywhere; }
+    .qr-cell svg { width:100%; max-width:46mm; height:auto; }
+    .qr-cell .sub { font:400 9px/1.3 monospace; text-align:center; word-break:break-all; color:#444; margin-top:2mm; }
+  }
   .toast { position:fixed; left:50%; bottom:max(20px, env(safe-area-inset-bottom)); transform:translateX(-50%); background:var(--ink); color:var(--paper); padding:10px 16px; font-weight:700; z-index:2000; }
 </style></head><body>
 <main>
@@ -159,6 +170,7 @@ export function adminApp({ origin }) {
       <button class="solid" id="add-toggle" type="button">+ add a poster spot</button>
       <button id="batch-toggle" type="button">+ batch of QR codes</button>
       <button class="solid" id="scan-open" type="button">scan a poster to pin it</button>
+      <button id="print-qr" type="button">print QR sheet</button>
       <button id="dl-unpinned" type="button" hidden></button>
       <label for="sort" style="display:flex;align-items:center;gap:8px;font-weight:400">sort
         <select id="sort"><option value="scans">most scans</option><option value="rate">best RSVP rate</option><option value="new">newest</option><option value="name">name</option><option value="unpinned">needs a location</option></select>
@@ -206,6 +218,8 @@ export function adminApp({ origin }) {
     <div class="tablewrap"><table><thead><tr><th>link</th><th>scans</th><th>phones</th><th>going</th></tr></thead><tbody id="other"></tbody></table></div>
   </section>
 </main>
+
+<div id="print-sheet" aria-hidden="true"></div>
 
 <dialog id="qr-dialog" aria-labelledby="qr-title">
   <div style="display:grid;gap:12px">
@@ -569,27 +583,7 @@ $("many-zip").addEventListener("click", async () => {
   } catch { toast("couldn't make the zip. try print sheet."); }
   btn.disabled = false; btn.textContent = "download all (zip of PNGs)";
 });
-$("many-print").addEventListener("click", () => {
-  const w = window.open("", "_blank");
-  if (!w) return toast("allow pop-ups for this page to print.");
-  const doc = w.document;
-  doc.title = "QR codes";
-  const style = doc.createElement("style");
-  style.textContent = "body{margin:0;font-family:'Courier New',monospace}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;padding:10mm}"
-    + ".code{break-inside:avoid;text-align:center;border:1px dashed #999;padding:4mm}.code svg{width:100%;height:auto;display:block}"
-    + ".code b{display:block;font-size:14pt;margin-top:2mm}.code small{font-size:7pt;word-break:break-all}@page{margin:8mm}";
-  doc.head.append(style);
-  const sheet = doc.createElement("div"); sheet.className = "sheet";
-  for (const p of many) {
-    const cell = doc.createElement("div"); cell.className = "code";
-    cell.innerHTML = qrSvg(posterUrl(p.slug));
-    const b = doc.createElement("b"); b.textContent = p.name;
-    const sm = doc.createElement("small"); sm.textContent = posterUrl(p.slug);
-    cell.append(b, sm); sheet.append(cell);
-  }
-  doc.body.append(sheet);
-  setTimeout(() => w.print(), 300);
-});
+$("many-print").addEventListener("click", () => { $("many-dialog").close(); printSheet(many); });
 
 let current = null;
 function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 10, margin: 40, scalable: true }); }
@@ -617,6 +611,17 @@ function qrPng(p) {
 $("qr-png").addEventListener("click", async () => { try { save(await qrPng(current), "qr-" + current.slug + ".png"); } catch { toast("couldn't make the PNG. try SVG."); } });
 $("qr-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(posterUrl(current.slug)); toast("link copied"); } catch { toast("couldn't copy. select the link above."); } });
 $("qr-close").addEventListener("click", () => $("qr-dialog").close());
+
+function printSheet(ps) {
+  if (!window.qrcode) return toast("QR maker didn't load. refresh and try again.");
+  if (!ps.length) return toast("add some poster spots first.");
+  $("print-sheet").replaceChildren(...ps.map((p) => {
+    const box = h("div", { class: "qr-img" }); box.innerHTML = qrSvg(posterUrl(p.slug));
+    return h("div", { class: "qr-cell" }, h("div", { class: "lbl" }, p.name), box, h("div", { class: "sub" }, p.slug));
+  }));
+  setTimeout(() => window.print(), 60);
+}
+$("print-qr").addEventListener("click", () => printSheet(((DATA && DATA.posters) || []).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))));
 
 load();
 setInterval(() => { if (!document.hidden && $("add").hidden) load(); }, 60000);

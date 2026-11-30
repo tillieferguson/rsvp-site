@@ -9,4 +9,4 @@ directory = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "rsvp"
-database_id = "PASTE-ID-FROM-STEP-3"
+database_id = "67a70013-3f4b-49a9-b732-5bc61e6a642e"
