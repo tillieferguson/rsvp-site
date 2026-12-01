@@ -124,9 +124,16 @@ export function publicPage({ status, src, peeks = [] }) {
            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
-  .pair, .mob { display: none; }
-  .dated { align-self: flex-start; }
+  .people { display: none; }                 /* interleaved layout at all widths (no top collage) */
+  .hero .grow { display: none; }
+  .hero .grass { margin-bottom: 18px; }
+  .mob { display: block; }
+  .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
   .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
+  .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
+  .dated { position: relative; display: flex; align-self: stretch; }
+  .dated .slip { position: relative; z-index: 2; }
+  .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
 
   .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 26px 0 46px;
            display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
@@ -147,6 +154,13 @@ export function publicPage({ status, src, peeks = [] }) {
   #going .kicker { max-width: calc(100% - 64px); }
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
+
+  .examples { align-self: stretch; margin: 10px 0 2px; background: var(--slip); border: 2px solid var(--ink);
+              box-shadow: 4px 4px 0 rgba(0,0,0,.2); padding: 16px 18px; transform: rotate(-.5deg); }
+  .ex-head { margin: 0 0 12px; font: 400 clamp(16px,4.6vw,20px)/1 var(--display); text-transform: uppercase; }
+  .ex-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .ex-list li { position: relative; padding-left: 26px; line-height: 1.3; font-size: clamp(14px,3.8vw,16px); }
+  .ex-list li::before { content: "☐"; position: absolute; left: 0; top: -2px; font-size: 1.2em; }
 
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
@@ -190,20 +204,9 @@ export function publicPage({ status, src, peeks = [] }) {
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
   [hidden] { display: none !important; }
 
-  @media (max-width: 639px) {
-    .people, .hero .grow { display: none; }
-    .hero .grass { margin-bottom: 18px; }
-    .sticker.q { max-width: 80%; }
-    .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
-    .mob { display: block; }
-    .dated { position: relative; display: flex; align-self: stretch; }
-    .dated .slip { position: relative; z-index: 2; }
-    .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
-    .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
-  }
   @media (min-width: 640px) {
-    .hero { min-height: calc(100svh - 68px); }
     .content { max-width: 540px; }
+    .pitch { max-width: 600px; }
     .title .w { font-size: clamp(42px, 5.4vw, 56px); }
     .grass { font-size: 16px; width: 250px; }
   }
@@ -217,8 +220,6 @@ export function publicPage({ status, src, peeks = [] }) {
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
-      <div class="people" aria-hidden="true">${COLLAGE.map((c) =>
-        `<img class="cut" src="${cut(c.img)}" alt="" style="--w:${c.w}; --l:${c.l}; --t:${c.t}; transform:rotate(${c.r}deg)">`).join("")}</div>
       <div class="content">
         <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <p class="grass">${esc(COPY.burst)}</p>
@@ -237,14 +238,9 @@ export function publicPage({ status, src, peeks = [] }) {
       ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
-      ${question(0, "r", 1.6)}
-      ${question(1, "l", -1.2)}
       <div class="pair" aria-hidden="true"><img src="${cut("fajitas")}" alt="" style="width:32%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:40%; transform:rotate(3deg)"></div>
-      ${question(2, "r", -.8)}
       ${mob("lesbian", "width:34%; align-self:flex-end; margin-right:5%; transform:rotate(4deg)")}
-      ${question(3, "l", 1.8)}
       ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
-      ${question(4, "l", -1.5)}
       ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
       <p class="sticker">${esc(COPY.write)}</p>
       ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
@@ -254,6 +250,10 @@ export function publicPage({ status, src, peeks = [] }) {
       ${mob("cancelled", "width:40%; align-self:flex-start; margin-left:4%; transform:rotate(-3deg)")}
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
       ${mob("lesbianant", "width:34%; align-self:flex-start; margin-left:8%; transform:rotate(-4deg)")}
+      <div class="examples">
+        <p class="ex-head">sound familiar?</p>
+        <ul class="ex-list">${COPY.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+      </div>
       ${peeks.length ? `<div class="peeks">
         <p class="sticker peek-head">sneak peeks: tea people are bringing</p>
         ${peeks.map((t, i) => `<p class="sticker peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
