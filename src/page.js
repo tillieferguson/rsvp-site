@@ -20,16 +20,21 @@ const COPY = {
 // Desktop collage (640px and wider): pictures scattered over the whole first screen.
 // w = width, l = left, t = top (% of the first screen).
 const COLLAGE = [
-  { img: "totem",    w: "clamp(74px,12vw,148px)",  l: "3%",  t: "2%",  r: -4 },
-  { img: "pleading", w: "clamp(90px,14vw,178px)",  l: "72%", t: "2%",  r: 4 },
-  { img: "jump",     w: "clamp(78px,11vw,150px)",  l: "22%", t: "20%", r: -3 },
-  { img: "warding",  w: "clamp(62px,9vw,122px)",   l: "58%", t: "10%", r: 3 },
-  { img: "heart",    w: "clamp(90px,14vw,168px)",  l: "76%", t: "73%", r: -3 },
-  { img: "stool",    w: "clamp(100px,15vw,195px)", l: "14%", t: "44%", r: -2 },
-  { img: "couch",    w: "clamp(118px,18vw,220px)", l: "46%", t: "54%", r: -2 },
-  { img: "neck",     w: "clamp(86px,13vw,165px)",  l: "77%", t: "40%", r: 3 },
-  { img: "scissors", w: "clamp(84px,13vw,160px)",  l: "60%", t: "64%", r: 8 },
-  { img: "fight",    w: "clamp(110px,17vw,200px)", l: "2%",  t: "70%", r: 2 },
+  { img: "totem",      w: "clamp(72px,11vw,140px)",  l: "2%",  t: "2%",  r: -4 },
+  { img: "socializing",w: "clamp(118px,19vw,228px)", l: "31%", t: "3%",  r: 2 },
+  { img: "pleading",   w: "clamp(84px,13vw,165px)",  l: "76%", t: "2%",  r: 4 },
+  { img: "fajitas",    w: "clamp(74px,11vw,140px)",  l: "20%", t: "23%", r: -3 },
+  { img: "lesbian",    w: "clamp(78px,12vw,148px)",  l: "60%", t: "14%", r: 3 },
+  { img: "talking",    w: "clamp(100px,15vw,185px)", l: "39%", t: "31%", r: -2 },
+  { img: "stool",      w: "clamp(92px,14vw,180px)",  l: "9%",  t: "43%", r: -2 },
+  { img: "masochist",  w: "clamp(78px,12vw,148px)",  l: "50%", t: "47%", r: 2 },
+  { img: "neck",       w: "clamp(82px,12vw,158px)",  l: "79%", t: "40%", r: 3 },
+  { img: "couch",      w: "clamp(108px,16vw,205px)", l: "27%", t: "59%", r: -2 },
+  { img: "cancelled",  w: "clamp(76px,12vw,148px)",  l: "63%", t: "60%", r: -3 },
+  { img: "heart",      w: "clamp(84px,13vw,160px)",  l: "81%", t: "72%", r: -3 },
+  { img: "scissors",   w: "clamp(80px,12vw,150px)",  l: "86%", t: "24%", r: 8 },
+  { img: "fight",      w: "clamp(100px,15vw,185px)", l: "2%",  t: "70%", r: 2 },
+  { img: "lesbianant", w: "clamp(74px,11vw,140px)",  l: "44%", t: "79%", r: -4 },
 ];
 // Phones (under 640px): no collage at the top; the pictures are scattered between the notes instead
 // (the <img class="mob"> and .pair elements in the pitch below).
@@ -229,21 +234,26 @@ export function publicPage({ status, src, peeks = [] }) {
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
-      ${mob("warding", "width:30%; align-self:flex-end; margin-right:6%; transform:rotate(5deg)")}
+      ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
       ${question(0, "r", 1.6)}
       ${question(1, "l", -1.2)}
-      <div class="pair" aria-hidden="true"><img src="${cut("jump")}" alt="" style="width:40%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:36%; transform:rotate(3deg)"></div>
+      <div class="pair" aria-hidden="true"><img src="${cut("fajitas")}" alt="" style="width:32%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:40%; transform:rotate(3deg)"></div>
       ${question(2, "r", -.8)}
+      ${mob("lesbian", "width:34%; align-self:flex-end; margin-right:5%; transform:rotate(4deg)")}
       ${question(3, "l", 1.8)}
       ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
       ${question(4, "l", -1.5)}
+      ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
       <p class="sticker">${esc(COPY.write)}</p>
       ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
+      ${mob("masochist", "width:36%; align-self:flex-end; margin-right:6%; transform:rotate(3deg)")}
       <p class="sticker pull">${esc(COPY.pull)}</p>
+      ${mob("cancelled", "width:40%; align-self:flex-start; margin-left:4%; transform:rotate(-3deg)")}
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
+      ${mob("lesbianant", "width:34%; align-self:flex-start; margin-left:8%; transform:rotate(-4deg)")}
       ${peeks.length ? `<div class="peeks">
         <p class="sticker peek-head">sneak peeks: tea people are bringing</p>
         ${peeks.map((t, i) => `<p class="sticker peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
