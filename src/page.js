@@ -155,12 +155,6 @@ export function publicPage({ status, src, peeks = [] }) {
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
 
-  .examples { align-self: stretch; margin: 10px 0 2px; background: var(--slip); border: 2px solid var(--ink);
-              box-shadow: 4px 4px 0 rgba(0,0,0,.2); padding: 16px 18px; transform: rotate(-.5deg); }
-  .ex-head { margin: 0 0 12px; font: 400 clamp(16px,4.6vw,20px)/1 var(--display); text-transform: uppercase; }
-  .ex-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-  .ex-list li { position: relative; padding-left: 26px; line-height: 1.3; font-size: clamp(14px,3.8vw,16px); }
-  .ex-list li::before { content: "☐"; position: absolute; left: 0; top: -2px; font-size: 1.2em; }
 
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
@@ -190,10 +184,13 @@ export function publicPage({ status, src, peeks = [] }) {
   .count-note { margin: 0; justify-self: center; text-align: center; background: var(--slip); padding: 4px 10px;
                 font-size: 14px; line-height: 1.35; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); }
   .change { margin-top: 18px; }
-  .peeks { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 6px 0; }
-  .sticker.peek-head { background: var(--ink); color: var(--slip); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg); }
-  .sticker.peek { max-width: 86%; }
-  .sticker.peek.r { align-self: flex-end; }
+  .peeks { align-self: stretch; margin: 16px 0 4px; padding: 16px; display: grid; gap: 12px;
+           background: #ece3d0; border: 2px dashed var(--ink); box-shadow: 4px 4px 0 rgba(0,0,0,.2); }
+  .peek-head { margin: 0; justify-self: start; background: var(--ink); color: var(--slip); padding: 5px 10px;
+               font-size: clamp(13px,3.6vw,16px); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg); }
+  .peek { margin: 0; max-width: 92%; background: #fff; border: 1px solid var(--ink); box-shadow: 1px 2px 0 rgba(0,0,0,.18);
+          padding: 9px 13px; font-style: italic; line-height: 1.32; }
+  .peek.r { justify-self: end; }
   .tea { align-self: stretch; display: grid; gap: 8px; margin-top: 18px; background: var(--slip); padding: 14px 16px;
          box-shadow: 3px 3px 0 rgba(0,0,0,.2); transform: rotate(-.8deg); }
   .tea label { font-size: 19px; text-transform: uppercase; }
@@ -238,9 +235,14 @@ export function publicPage({ status, src, peeks = [] }) {
       ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
+      ${question(0, "r", 1.6)}
+      ${question(1, "l", -1.2)}
       <div class="pair" aria-hidden="true"><img src="${cut("fajitas")}" alt="" style="width:32%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:40%; transform:rotate(3deg)"></div>
+      ${question(2, "r", -.8)}
       ${mob("lesbian", "width:34%; align-self:flex-end; margin-right:5%; transform:rotate(4deg)")}
-      ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
+      ${question(3, "l", 1.8)}
+      ${mob("heart", "width:44%; align-self:flex-start; margin-left:2%; transform:rotate(3deg)")}
+      ${question(4, "l", -1.5)}
       ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
       <p class="sticker">${esc(COPY.write)}</p>
       ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
@@ -250,13 +252,10 @@ export function publicPage({ status, src, peeks = [] }) {
       ${mob("cancelled", "width:40%; align-self:flex-start; margin-left:4%; transform:rotate(-3deg)")}
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
       ${mob("lesbianant", "width:34%; align-self:flex-start; margin-left:8%; transform:rotate(-4deg)")}
-      <div class="examples">
-        <p class="ex-head">sound familiar?</p>
-        <ul class="ex-list">${COPY.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
-      </div>
+      ${mob("worse", "width:56%; align-self:center; transform:rotate(-2deg)")}
       ${peeks.length ? `<div class="peeks">
-        <p class="sticker peek-head">sneak peeks: tea people are bringing</p>
-        ${peeks.map((t, i) => `<p class="sticker peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
+        <p class="peek-head">sneak peeks — tea people are bringing</p>
+        ${peeks.map((t, i) => `<p class="peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
       </div>` : ""}
       <div class="answer">
         <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
