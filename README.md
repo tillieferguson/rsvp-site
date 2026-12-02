@@ -17,7 +17,7 @@ A one-page RSVP site for poster QR codes, plus a private back office. It runs as
 The scan counts skip link-preview bots, like the ones iMessage and Slack send when someone pastes the link. "Phones" means different devices: a phone that scans twice counts as 2 scans but 1 phone.
 
 ## Edit the event
-Change `src/event.js` for the name, date, time and place. The page's other words (the pitch and the "texts you could finally send" list) are at the top of `src/page.js`. The pictures and the grass photo are in `public/`.
+Change `src/event.js` for the name, date, time and place. The page's other words (the pitch and the "texts you could finally send" list) are at the top of `src/page.js`. The pictures are in `public/cutouts/`. The orange block-print paper texture is drawn in code in `src/texture.js`.
 
 ## Deploy (one time)
 1. `npm i -g wrangler`, then `wrangler login`

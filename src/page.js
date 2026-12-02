@@ -1,5 +1,6 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
+import { PAPER_BG, PAPER_COLOR, INK_BG, ROUGH_FILTER } from "./texture.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -20,16 +21,21 @@ const COPY = {
 // Desktop collage (640px and wider): pictures scattered over the whole first screen.
 // w = width, l = left, t = top (% of the first screen).
 const COLLAGE = [
-  { img: "totem",    w: "clamp(74px,12vw,148px)",  l: "3%",  t: "2%",  r: -4 },
-  { img: "pleading", w: "clamp(90px,14vw,178px)",  l: "72%", t: "2%",  r: 4 },
-  { img: "jump",     w: "clamp(78px,11vw,150px)",  l: "22%", t: "20%", r: -3 },
-  { img: "warding",  w: "clamp(62px,9vw,122px)",   l: "58%", t: "10%", r: 3 },
-  { img: "heart",    w: "clamp(90px,14vw,168px)",  l: "76%", t: "73%", r: -3 },
-  { img: "stool",    w: "clamp(100px,15vw,195px)", l: "14%", t: "44%", r: -2 },
-  { img: "couch",    w: "clamp(118px,18vw,220px)", l: "46%", t: "54%", r: -2 },
-  { img: "neck",     w: "clamp(86px,13vw,165px)",  l: "77%", t: "40%", r: 3 },
-  { img: "scissors", w: "clamp(84px,13vw,160px)",  l: "60%", t: "64%", r: 8 },
-  { img: "fight",    w: "clamp(110px,17vw,200px)", l: "2%",  t: "70%", r: 2 },
+  { img: "totem",      w: "clamp(72px,11vw,140px)",  l: "2%",  t: "2%",  r: -4 },
+  { img: "socializing",w: "clamp(118px,19vw,228px)", l: "31%", t: "3%",  r: 2 },
+  { img: "pleading",   w: "clamp(84px,13vw,165px)",  l: "76%", t: "2%",  r: 4 },
+  { img: "fajitas",    w: "clamp(74px,11vw,140px)",  l: "20%", t: "23%", r: -3 },
+  { img: "lesbian",    w: "clamp(78px,12vw,148px)",  l: "60%", t: "14%", r: 3 },
+  { img: "talking",    w: "clamp(100px,15vw,185px)", l: "39%", t: "31%", r: -2 },
+  { img: "stool",      w: "clamp(92px,14vw,180px)",  l: "9%",  t: "43%", r: -2 },
+  { img: "masochist",  w: "clamp(78px,12vw,148px)",  l: "50%", t: "47%", r: 2 },
+  { img: "neck",       w: "clamp(82px,12vw,158px)",  l: "79%", t: "40%", r: 3 },
+  { img: "couch",      w: "clamp(108px,16vw,205px)", l: "27%", t: "59%", r: -2 },
+  { img: "cancelled",  w: "clamp(76px,12vw,148px)",  l: "63%", t: "60%", r: -3 },
+  { img: "heart",      w: "clamp(84px,13vw,160px)",  l: "81%", t: "72%", r: -3 },
+  { img: "scissors",   w: "clamp(80px,12vw,150px)",  l: "86%", t: "24%", r: 8 },
+  { img: "fight",      w: "clamp(100px,15vw,185px)", l: "2%",  t: "70%", r: 2 },
+  { img: "lesbianant", w: "clamp(74px,11vw,140px)",  l: "44%", t: "79%", r: -4 },
 ];
 // Phones (under 640px): no collage at the top; the pictures are scattered between the notes instead
 // (the <img class="mob"> and .pair elements in the pitch below).
@@ -65,23 +71,19 @@ export function publicPage({ status, src, peeks = [] }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(EVENT.title)}</title>
 <meta name="description" content="${esc(EVENT.tagline)}">
-<meta name="theme-color" content="#7a9a57">
+<meta name="theme-color" content="${PAPER_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
+    --paper: #e6e5e0; --slip: #f3e6cf; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
     --display: "Special Elite", "Courier New", monospace;
     --serif: "Special Elite", "Courier New", monospace;
     --type: "Special Elite", "Courier New", monospace;
-    --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
-                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
-  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body {
     margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
@@ -119,9 +121,16 @@ export function publicPage({ status, src, peeks = [] }) {
            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
-  .pair, .mob { display: none; }
-  .dated { align-self: flex-start; }
+  .people { display: none; }
+  .hero .grow { display: none; }
+  .hero .grass { margin-bottom: 18px; }
+  .mob { display: block; }
+  .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
   .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
+  .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
+  .dated { position: relative; display: flex; align-self: stretch; }
+  .dated .slip { position: relative; z-index: 2; }
+  .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
 
   .pitch { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 26px 0 46px;
            display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
@@ -142,6 +151,7 @@ export function publicPage({ status, src, peeks = [] }) {
   #going .kicker { max-width: calc(100% - 64px); }
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
+
 
   .pitch .bieb { align-self: center; width: clamp(130px, 38vw, 180px); height: auto; margin-top: -6px;
                  position: relative; z-index: 1; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
@@ -171,10 +181,13 @@ export function publicPage({ status, src, peeks = [] }) {
   .count-note { margin: 0; justify-self: center; text-align: center; background: var(--slip); padding: 4px 10px;
                 font-size: 14px; line-height: 1.35; box-shadow: 2px 2px 0 rgba(0,0,0,.18); transform: rotate(-.6deg); }
   .change { margin-top: 18px; }
-  .peeks { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 6px 0; }
-  .sticker.peek-head { background: var(--ink); color: var(--slip); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg); }
-  .sticker.peek { max-width: 86%; }
-  .sticker.peek.r { align-self: flex-end; }
+  .peeks { align-self: stretch; margin: 16px 0 4px; padding: 16px; display: grid; gap: 12px;
+           background: #ece3d0; border: 2px dashed var(--ink); box-shadow: 4px 4px 0 rgba(0,0,0,.2); }
+  .peek-head { margin: 0; justify-self: start; background: var(--ink); color: var(--slip); padding: 5px 10px;
+               font-size: clamp(13px,3.6vw,16px); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg); }
+  .peek { margin: 0; max-width: 92%; background: #fff; border: 1px solid var(--ink); box-shadow: 1px 2px 0 rgba(0,0,0,.18);
+          padding: 9px 13px; font-style: italic; line-height: 1.32; }
+  .peek.r { justify-self: end; }
   .tea { align-self: stretch; display: grid; gap: 8px; margin-top: 18px; background: var(--slip); padding: 14px 16px;
          box-shadow: 3px 3px 0 rgba(0,0,0,.2); transform: rotate(-.8deg); }
   .tea label { font-size: 19px; text-transform: uppercase; }
@@ -183,22 +196,16 @@ export function publicPage({ status, src, peeks = [] }) {
   .tea textarea { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
                   width: 100%; resize: vertical; border-radius: 0; }
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
+  body { background: ${PAPER_BG}; }
+  .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag, .peeks, .peek-head { filter: url(#rough); }
+  .grass { filter: url(#rough) drop-shadow(2px 3px 0 rgba(0,0,0,.26)); }
+  .title .w1, .title .w3, .btn.solid, .peek-head { background-image: ${INK_BG}; }
+  .title .w1 { background-color: var(--ink); color: var(--slip); }
   [hidden] { display: none !important; }
 
-  @media (max-width: 639px) {
-    .people, .hero .grow { display: none; }
-    .hero .grass { margin-bottom: 18px; }
-    .sticker.q { max-width: 80%; }
-    .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
-    .mob { display: block; }
-    .dated { position: relative; display: flex; align-self: stretch; }
-    .dated .slip { position: relative; z-index: 2; }
-    .dated .scissors { position: absolute; z-index: 1; right: 2%; bottom: -10px; width: 23%; transform: rotate(-16deg); }
-    .pitch img.mob { position: relative; z-index: 1; margin: -12px 0; }
-  }
   @media (min-width: 640px) {
-    .hero { min-height: calc(100svh - 68px); }
     .content { max-width: 540px; }
+    .pitch { max-width: 600px; }
     .title .w { font-size: clamp(42px, 5.4vw, 56px); }
     .grass { font-size: 16px; width: 250px; }
   }
@@ -208,12 +215,11 @@ export function publicPage({ status, src, peeks = [] }) {
   }
 </style>
 </head><body>
+${ROUGH_FILTER}
 <a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
-      <div class="people" aria-hidden="true">${COLLAGE.map((c) =>
-        `<img class="cut" src="${cut(c.img)}" alt="" style="--w:${c.w}; --l:${c.l}; --t:${c.t}; transform:rotate(${c.r}deg)">`).join("")}</div>
       <div class="content">
         <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <p class="grass">${esc(COPY.burst)}</p>
@@ -229,24 +235,30 @@ export function publicPage({ status, src, peeks = [] }) {
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
-      ${mob("warding", "width:30%; align-self:flex-end; margin-right:6%; transform:rotate(5deg)")}
+      ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
       ${question(0, "r", 1.6)}
       ${question(1, "l", -1.2)}
-      <div class="pair" aria-hidden="true"><img src="${cut("jump")}" alt="" style="width:40%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:36%; transform:rotate(3deg)"></div>
+      <div class="pair" aria-hidden="true"><img src="${cut("fajitas")}" alt="" style="width:32%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:40%; transform:rotate(3deg)"></div>
       ${question(2, "r", -.8)}
+      ${mob("lesbian", "width:34%; align-self:flex-end; margin-right:5%; transform:rotate(4deg)")}
       ${question(3, "l", 1.8)}
-      ${mob("heart", "width:44%; align-self:flex-end; margin-right:2%; transform:rotate(3deg)")}
+      ${mob("heart", "width:44%; align-self:flex-start; margin-left:2%; transform:rotate(3deg)")}
       ${question(4, "l", -1.5)}
+      ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
       <p class="sticker">${esc(COPY.write)}</p>
       ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
       <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
+      ${mob("masochist", "width:36%; align-self:flex-end; margin-right:6%; transform:rotate(3deg)")}
       <p class="sticker pull">${esc(COPY.pull)}</p>
+      ${mob("cancelled", "width:40%; align-self:flex-start; margin-left:4%; transform:rotate(-3deg)")}
       ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
+      ${mob("lesbianant", "width:34%; align-self:flex-start; margin-left:8%; transform:rotate(-4deg)")}
+      ${mob("worse", "width:56%; align-self:center; transform:rotate(-2deg)")}
       ${peeks.length ? `<div class="peeks">
-        <p class="sticker peek-head">sneak peeks: tea people are bringing</p>
-        ${peeks.map((t, i) => `<p class="sticker peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
+        <p class="peek-head">sneak peeks — tea people are bringing</p>
+        ${peeks.map((t, i) => `<p class="peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
       </div>` : ""}
       <div class="answer">
         <button class="btn solid big rsvp" type="button" data-status="going">i'm in</button>
