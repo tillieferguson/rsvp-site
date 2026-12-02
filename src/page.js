@@ -41,6 +41,8 @@ const COLLAGE = [
 // (the <img class="mob"> and .pair elements in the pitch below).
 // One sticker per question, alternating sides (l / r) with a slight tilt.
 const question = (i, side, deg) => `<p class="sticker q ${side}" style="transform:rotate(${deg}deg)">${esc(COPY.questions[i])}</p>`;
+const pair = (a, aw, ar, b, bw, br) =>
+  `<div class="pair" aria-hidden="true"><img src="${cut(a)}" alt="" style="width:${aw}%; transform:rotate(${ar}deg)"><img src="${cut(b)}" alt="" style="width:${bw}%; transform:rotate(${br}deg)"></div>`;
 const mob = (n, style) => `<img class="mob" src="${cut(n)}" alt="" aria-hidden="true" style="${style}">`;
 
 const cut = (n) => `/cutouts/${n}.png`;
@@ -237,25 +239,21 @@ ${ROUGH_FILTER}
       <p class="sticker lead">${esc(COPY.lead)}</p>
       ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
-      ${mob("pleading", "width:36%; align-self:flex-start; margin-left:4%; transform:rotate(-4deg)")}
+      ${pair("pleading", 38, -4, "fajitas", 30, 4)}
       ${question(0, "r", 1.6)}
+      ${mob("lesbian", "width:34%; align-self:flex-start; margin-left:6%; transform:rotate(-4deg)")}
       ${question(1, "l", -1.2)}
-      <div class="pair" aria-hidden="true"><img src="${cut("fajitas")}" alt="" style="width:32%; transform:rotate(-4deg)"><img src="${cut("stool")}" alt="" style="width:40%; transform:rotate(3deg)"></div>
+      ${pair("stool", 36, 3, "heart", 42, -3)}
       ${question(2, "r", -.8)}
-      ${mob("lesbian", "width:34%; align-self:flex-end; margin-right:5%; transform:rotate(4deg)")}
-      ${question(3, "l", 1.8)}
-      ${mob("heart", "width:44%; align-self:flex-start; margin-left:2%; transform:rotate(3deg)")}
-      ${question(4, "l", -1.5)}
       ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
+      ${question(3, "l", 1.8)}
+      ${pair("masochist", 38, -3, "neck", 34, 3)}
+      ${question(4, "l", -1.5)}
+      ${pair("couch", 56, -2, "totem", 22, 4)}
       <p class="sticker">${esc(COPY.write)}</p>
-      ${mob("neck", "width:38%; align-self:flex-start; margin-left:6%; transform:rotate(-3deg)")}
-      <div class="pair" aria-hidden="true"><img src="${cut("couch")}" alt="" style="width:56%; transform:rotate(-2deg)"><img src="${cut("totem")}" alt="" style="width:22%; transform:rotate(4deg)"></div>
-      ${mob("masochist", "width:36%; align-self:flex-end; margin-right:6%; transform:rotate(3deg)")}
+      ${pair("cancelled", 38, -3, "lesbianant", 34, 4)}
       <p class="sticker pull">${esc(COPY.pull)}</p>
-      ${mob("cancelled", "width:40%; align-self:flex-start; margin-left:4%; transform:rotate(-3deg)")}
-      ${mob("fight", "width:46%; align-self:flex-end; transform:rotate(2deg)")}
-      ${mob("lesbianant", "width:34%; align-self:flex-start; margin-left:8%; transform:rotate(-4deg)")}
-      ${mob("worse", "width:56%; align-self:center; transform:rotate(-2deg)")}
+      ${pair("fight", 44, 2, "worse", 46, -2)}
       ${peeks.length ? `<div class="peeks">
         <p class="peek-head">sneak peeks — tea people are bringing</p>
         ${peeks.map((t, i) => `<p class="peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
