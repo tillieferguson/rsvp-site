@@ -1,5 +1,6 @@
 import { EVENT } from "./event.js";
 import { esc } from "./util.js";
+import { PAPER_BG, PAPER_COLOR, INK_BG, ROUGH_FILTER } from "./texture.js";
 
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
@@ -27,23 +28,19 @@ export function aboutPage() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(ABOUT.heading)} · ${esc(EVENT.title)}</title>
-<meta name="theme-color" content="#7a9a57">
+<meta name="theme-color" content="${PAPER_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --tape: rgba(220,216,200,.75);
+    --paper: #e6e5e0; --slip: #f3e6cf; --ink: #121212; --tape: rgba(220,216,200,.75);
     --display: "Special Elite", "Courier New", monospace;
     --serif: "Special Elite", "Courier New", monospace;
     --type: "Special Elite", "Courier New", monospace;
-    --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
-                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
-  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body { margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
          background: var(--paper);
@@ -65,16 +62,17 @@ export function aboutPage() {
   a.btn.solid { background: var(--ink); color: var(--paper); }
   a.btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .back { margin-top: 12px; }
-  .credit { margin: 18px 0 0; font-size: 12px; line-height: 1.4; background: var(--slip); padding: 4px 8px; }
-  .credit a { color: inherit; }
+  body { background: ${PAPER_BG}; }
+  h1, .sticker, a.btn { filter: url(#rough); }
+  h1, a.btn.solid { background-image: ${INK_BG}; }
 </style>
 </head><body>
+${ROUGH_FILTER}
 <main>
   <h1>${esc(ABOUT.heading)}</h1>
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
   ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
   <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>
-  <p class="credit">background photo: <a href="https://www.flickr.com/photos/tinyfroglet/3308967703" target="_blank" rel="noopener">"Sometimes the Grass IS Greener"</a> by tinyfroglet, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, cropped</p>
 </main>
 </body></html>`;
 }

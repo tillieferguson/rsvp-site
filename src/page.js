@@ -1,5 +1,6 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
+import { PAPER_BG, PAPER_COLOR, INK_BG, ROUGH_FILTER } from "./texture.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -70,23 +71,19 @@ export function publicPage({ status, src, peeks = [] }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(EVENT.title)}</title>
 <meta name="description" content="${esc(EVENT.tagline)}">
-<meta name="theme-color" content="#7a9a57">
+<meta name="theme-color" content="${PAPER_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #e6e5e0; --slip: #fbfaf7; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
+    --paper: #e6e5e0; --slip: #f3e6cf; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
     --display: "Special Elite", "Courier New", monospace;
     --serif: "Special Elite", "Courier New", monospace;
     --type: "Special Elite", "Courier New", monospace;
-    --grass: linear-gradient(rgba(230,229,224,.14), rgba(230,229,224,.24)), url("/field.jpg");
     color-scheme: light;
   }
   * { box-sizing: border-box; }
-  body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none;
-                 background: var(--grass); background-size: cover; background-repeat: no-repeat; background-position: 46% 70%; }
-  @media (min-width: 640px) { body::before { background-position: center 65%; } }
   html, body { min-height: 100%; overflow-x: hidden; }
   body {
     margin: 0; color: var(--ink); font: 400 17px/1.45 var(--type);
@@ -199,6 +196,11 @@ export function publicPage({ status, src, peeks = [] }) {
   .tea textarea { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
                   width: 100%; resize: vertical; border-radius: 0; }
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
+  body { background: ${PAPER_BG}; }
+  .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag { filter: url(#rough); }
+  .grass { filter: url(#rough) drop-shadow(2px 3px 0 rgba(0,0,0,.26)); }
+  .title .w1, .title .w3, .btn.solid, .sticker.peek-head { background-image: ${INK_BG}; }
+  .title .w1 { background-color: var(--ink); color: var(--slip); }
   [hidden] { display: none !important; }
 
   @media (min-width: 640px) {
@@ -213,6 +215,7 @@ export function publicPage({ status, src, peeks = [] }) {
   }
 </style>
 </head><body>
+${ROUGH_FILTER}
 <a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
