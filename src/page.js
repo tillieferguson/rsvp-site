@@ -121,7 +121,7 @@ export function publicPage({ status, src, peeks = [] }) {
            filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
            clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
-  .people { display: none; }                 /* interleaved layout at all widths (no top collage) */
+  .people { display: none; }
   .hero .grow { display: none; }
   .hero .grass { margin-bottom: 18px; }
   .mob { display: block; }
@@ -197,9 +197,9 @@ export function publicPage({ status, src, peeks = [] }) {
                   width: 100%; resize: vertical; border-radius: 0; }
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
   body { background: ${PAPER_BG}; }
-  .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag { filter: url(#rough); }
+  .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag, .peeks, .peek-head { filter: url(#rough); }
   .grass { filter: url(#rough) drop-shadow(2px 3px 0 rgba(0,0,0,.26)); }
-  .title .w1, .title .w3, .btn.solid, .sticker.peek-head { background-image: ${INK_BG}; }
+  .title .w1, .title .w3, .btn.solid, .peek-head { background-image: ${INK_BG}; }
   .title .w1 { background-color: var(--ink); color: var(--slip); }
   [hidden] { display: none !important; }
 
