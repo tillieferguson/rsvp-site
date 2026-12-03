@@ -111,7 +111,7 @@ export const CLASSIC_CSS = `
   .classic .note-date { margin: 0; display: flex; justify-content: space-between; font: 700 17px/${LINE}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #a2603e; }
   .classic .note-date span { font-weight: 400; color: #8d876c; }
   .classic .note-title { font-size: 23px; line-height: ${LINE}px; font-weight: 700; letter-spacing: 0; }
-  .classic .note-line { margin: 0 0 ${LINE}px; font: italic 400 17px/${LINE}px Georgia, "Times New Roman", serif; color: #8a7a55; }
+  .classic .note-line { margin: 0 0 ${LINE}px; font: 400 17px/${LINE}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #8a7a55; }
   .classic .note-line::after { background: #93502c; }
   .classic .hero .content, .classic .pitch, .classic #going .content { max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
   .classic .content, .classic .pitch { gap: 10px; }
