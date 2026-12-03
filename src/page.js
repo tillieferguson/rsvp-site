@@ -237,11 +237,11 @@ ${CLASSIC_BOTTOM}
       ${question(1, "l", -1.2)}
       ${pair("stool", 36, 3, "heart", 42, -3)}
       ${question(2, "r", -.8)}
-      ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
+      ${pair("talking", 52, -3, "totem", 24, 4)}
       ${question(3, "l", 1.8)}
-      ${pair("masochist", 38, -3, "neck", 34, 3)}
+      ${mob("couch", "width:58%; align-self:flex-end; margin-right:4%; transform:rotate(-2deg)")}
       ${question(4, "l", -1.5)}
-      ${pair("couch", 56, -2, "totem", 22, 4)}
+      ${pair("masochist", 38, -3, "neck", 34, 3)}
       <p class="sticker">${esc(COPY.write)}</p>
       ${pair("cancelled", 38, -3, "lesbianant", 34, 4)}
       <p class="sticker pull">${esc(COPY.pull)}</p>
