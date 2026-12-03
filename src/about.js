@@ -68,7 +68,7 @@ export function aboutPage() {
   a.btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
 ${NOTES_CSS}
 </style>
-</head><body>
+</head><body class="plain-note">
 ${ROUGH_FILTER}
 ${NOTES_TOP}
 ${NOTES_BOTTOM}

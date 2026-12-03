@@ -5,7 +5,6 @@ import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, noteHead, NOTES_COLOR } from "./not
 
 // The page's words. Edit freely.
 const COPY = {
-  burst: "the grass isn't always greener",
   lead: "chat with a stranger to dissect your communication materials.",
   gather: "gather with us to write the texts you've been dreading in pursuit of human connection and community support. get advice from people who have literally no stake and want to hear your secrets for the drama.",
   questions: [
@@ -67,7 +66,6 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 export function publicPage({ status, src, peeks = [] }) {
   const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
-  const words = EVENT.title.split(/\s+/).filter(Boolean);
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -118,15 +116,9 @@ export function publicPage({ status, src, peeks = [] }) {
   .title .w4 { transform: rotate(2deg); }
   .tag { margin: 0; width: fit-content; max-width: 100%; font-style: normal; background: var(--slip); align-self: flex-start;
          font-size: clamp(12px, 3.5vw, 17px); padding: 3px 9px; transform: rotate(-1deg); box-shadow: 2px 2px 0 rgba(0,0,0,.18); }
-  .grass { align-self: center; width: min(230px, 86%); margin: 6px auto 2px; display: grid; place-items: center;
-           padding: 30px 26px; text-align: center; background: var(--slip); color: var(--ink);
-           font: 700 clamp(12px, 3.4vw, 15px)/1.12 var(--type); transform: rotate(-4deg);
-           filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26));
-           clip-path: polygon(50.0% 0.0%, 57.6% 11.7%, 69.1% 3.8%, 71.7% 17.6%, 85.4% 14.6%, 82.4% 28.3%, 96.2% 30.9%, 88.3% 42.4%, 100.0% 50.0%, 88.3% 57.6%, 96.2% 69.1%, 82.4% 71.7%, 85.4% 85.4%, 71.7% 82.4%, 69.1% 96.2%, 57.6% 88.3%, 50.0% 100.0%, 42.4% 88.3%, 30.9% 96.2%, 28.3% 82.4%, 14.6% 85.4%, 17.6% 71.7%, 3.8% 69.1%, 11.7% 57.6%, 0.0% 50.0%, 11.7% 42.4%, 3.8% 30.9%, 17.6% 28.3%, 14.6% 14.6%, 28.3% 17.6%, 30.9% 3.8%, 42.4% 11.7%); }
 
   .people { display: none; }
   .hero .grow { display: none; }
-  .hero .grass { margin-bottom: 18px; }
   .mob { display: block; }
   .pair { display: flex; align-self: stretch; justify-content: space-between; align-items: flex-end; margin: -6px 0; }
   .pair img, img.mob { height: auto; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.22)); }
@@ -201,7 +193,6 @@ export function publicPage({ status, src, peeks = [] }) {
                   width: 100%; resize: vertical; border-radius: 0; }
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
   .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag, .peeks, .peek-head { filter: url(#rough); }
-  .grass { filter: url(#rough) drop-shadow(2px 3px 0 rgba(0,0,0,.26)); }
   .btn.solid, .peek-head { background-image: ${INK_BG}; }
   .title .w1, .title .w3 { background: var(--slip); color: var(--ink); }
   .btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
@@ -212,14 +203,13 @@ ${NOTES_CSS}
     .content { max-width: 540px; }
     .pitch { max-width: 600px; }
     .title .w { font-size: clamp(42px, 5.4vw, 56px); }
-    .grass { font-size: 16px; width: 250px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     #going:not([hidden]) .slip.big { animation: paste .35s cubic-bezier(.2,1.4,.4,1) both; }
     @keyframes paste { from { transform: rotate(-7deg) translateY(-12px); opacity: 0 } to { transform: rotate(-2deg); opacity: 1 } }
   }
 </style>
-</head><body>
+</head><body class="plain-note">
 ${ROUGH_FILTER}
 ${NOTES_TOP}
 ${NOTES_BOTTOM}
@@ -229,8 +219,6 @@ ${NOTES_BOTTOM}
     <div class="hero">
       <div class="content">
         ${noteHead(esc(EVENT.title))}
-        <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
-        <p class="grass">${esc(COPY.burst)}</p>
         <div class="grow"></div>
         <div class="dated">
           <div class="slip">
