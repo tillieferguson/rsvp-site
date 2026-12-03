@@ -22,7 +22,6 @@ const COPY = {
 // w = width, l = left, t = top (% of the first screen).
 const COLLAGE = [
   { img: "totem",      w: "clamp(72px,11vw,140px)",  l: "2%",  t: "2%",  r: -4 },
-  { img: "socializing",w: "clamp(118px,19vw,228px)", l: "31%", t: "3%",  r: 2 },
   { img: "pleading",   w: "clamp(84px,13vw,165px)",  l: "76%", t: "2%",  r: 4 },
   { img: "fajitas",    w: "clamp(74px,11vw,140px)",  l: "20%", t: "23%", r: -3 },
   { img: "lesbian",    w: "clamp(78px,12vw,148px)",  l: "60%", t: "14%", r: 3 },
@@ -231,7 +230,6 @@ ${CLASSIC_BOTTOM}
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
-      ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${pair("pleading", 38, -4, "fajitas", 30, 4)}
       ${question(0, "r", 1.6)}

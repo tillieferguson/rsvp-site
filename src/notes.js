@@ -137,8 +137,7 @@ export const CLASSIC_CSS = `
   .classic .btn.back { border-style: dashed; }
   .classic main > h1 { background: none; filter: none; transform: none; padding: 0; box-shadow: none; font-size: 23px; line-height: ${LINE}px; text-transform: none; }
   .classic a.btn { font-family: var(--hand); color: #93502c; background: rgba(255,255,255,.3); border: 2px solid rgba(147,80,44,.7); }
-  .classic a.btn.solid { color: #fff8e0; }
-  .classic img[src$="socializing.png"] { filter: drop-shadow(1px 0 0 #4a2d1d) drop-shadow(-1px 0 0 #4a2d1d) drop-shadow(0 1px 0 #4a2d1d) drop-shadow(0 -1px 0 #4a2d1d) drop-shadow(2px 3px 0 rgba(0,0,0,.25)); }`;
+  .classic a.btn.solid { color: #fff8e0; }`;
 
 export const classicTop = (title, right) => `<div class="nbar cbar-top"><div class="cbar-in">
   <span class="cback" aria-hidden="true">Notes</span>
