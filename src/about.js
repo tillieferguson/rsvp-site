@@ -1,6 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc } from "./util.js";
-import { PAPER_BG, PAPER_COLOR, INK_BG, ROUGH_FILTER } from "./texture.js";
+import { INK_BG, ROUGH_FILTER } from "./texture.js";
+import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, NOTES_COLOR } from "./notes.js";
 
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
@@ -28,7 +29,7 @@ export function aboutPage() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(ABOUT.heading)} · ${esc(EVENT.title)}</title>
-<meta name="theme-color" content="${PAPER_COLOR}">
+<meta name="theme-color" content="${NOTES_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
@@ -62,12 +63,15 @@ export function aboutPage() {
   a.btn.solid { background: var(--ink); color: var(--paper); }
   a.btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
   .back { margin-top: 12px; }
-  body { background: ${PAPER_BG}; }
   h1, .sticker, a.btn { filter: url(#rough); }
   h1, a.btn.solid { background-image: ${INK_BG}; }
+  a.btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
+${NOTES_CSS}
 </style>
 </head><body>
 ${ROUGH_FILTER}
+${NOTES_TOP}
+${NOTES_BOTTOM}
 <main>
   <h1>${esc(ABOUT.heading)}</h1>
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}

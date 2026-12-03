@@ -1,6 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
-import { PAPER_BG, PAPER_COLOR, INK_BG, ROUGH_FILTER } from "./texture.js";
+import { INK_BG, ROUGH_FILTER } from "./texture.js";
+import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, NOTE_HEAD, NOTES_COLOR } from "./notes.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -73,7 +74,7 @@ export function publicPage({ status, src, peeks = [] }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(EVENT.title)}</title>
 <meta name="description" content="${esc(EVENT.tagline)}">
-<meta name="theme-color" content="${PAPER_COLOR}">
+<meta name="theme-color" content="${NOTES_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
@@ -145,12 +146,13 @@ export function publicPage({ status, src, peeks = [] }) {
   .sticker.pull { align-self: center; transform: rotate(-.5deg); text-align: center;
                   font-family: var(--serif); font-style: normal; font-size: clamp(16px, 4.4vw, 22px); }
   .secret { position: absolute; z-index: 5; display: block; text-decoration: none;
-            top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+            top: calc(env(safe-area-inset-top, 0px) + 84px); right: max(14px, env(safe-area-inset-right));
             filter: drop-shadow(2px 3px 0 rgba(0,0,0,.26)); transform: rotate(14deg); transition: transform .2s; }
   .secret svg { display: block; width: clamp(40px, 11vw, 58px); height: auto; }
   .secret:hover, .secret:focus-visible { transform: rotate(-8deg) scale(1.12); }
   .secret:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
   #going .kicker { max-width: calc(100% - 64px); }
+  #going .slip.big { margin-top: 44px; }
   .sticker.q.l { align-self: flex-start; }
   .sticker.q.r { align-self: flex-end; }
 
@@ -198,11 +200,12 @@ export function publicPage({ status, src, peeks = [] }) {
   .tea textarea { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
                   width: 100%; resize: vertical; border-radius: 0; }
   .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
-  body { background: ${PAPER_BG}; }
   .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag, .peeks, .peek-head { filter: url(#rough); }
   .grass { filter: url(#rough) drop-shadow(2px 3px 0 rgba(0,0,0,.26)); }
-  .title .w1, .title .w3, .btn.solid, .peek-head { background-image: ${INK_BG}; }
-  .title .w1 { background-color: var(--ink); color: var(--slip); }
+  .btn.solid, .peek-head { background-image: ${INK_BG}; }
+  .title .w1, .title .w3 { background: var(--slip); color: var(--ink); }
+  .btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
+${NOTES_CSS}
   [hidden] { display: none !important; }
 
   @media (min-width: 640px) {
@@ -218,11 +221,14 @@ export function publicPage({ status, src, peeks = [] }) {
 </style>
 </head><body>
 ${ROUGH_FILTER}
+${NOTES_TOP}
+${NOTES_BOTTOM}
 <a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
       <div class="content">
+        ${NOTE_HEAD}
         <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <p class="grass">${esc(COPY.burst)}</p>
         <div class="grow"></div>
