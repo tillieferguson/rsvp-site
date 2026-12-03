@@ -66,7 +66,6 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 export function publicPage({ status, src, peeks = [] }) {
   const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
-  const words = EVENT.title.split(/\s+/).filter(Boolean);
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
@@ -210,7 +209,7 @@ ${NOTES_CSS}
     @keyframes paste { from { transform: rotate(-7deg) translateY(-12px); opacity: 0 } to { transform: rotate(-2deg); opacity: 1 } }
   }
 </style>
-</head><body>
+</head><body class="plain-note">
 ${ROUGH_FILTER}
 ${NOTES_TOP}
 ${NOTES_BOTTOM}
@@ -220,7 +219,6 @@ ${NOTES_BOTTOM}
     <div class="hero">
       <div class="content">
         ${noteHead(esc(EVENT.title))}
-        <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <div class="grow"></div>
         <div class="dated">
           <div class="slip">
