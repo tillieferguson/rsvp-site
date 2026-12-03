@@ -27,7 +27,7 @@ export const NOTES_CSS = `
 export const NOTES_TOP = `<div class="nbar top" aria-hidden="true"><img src="/notes/top.png" alt="" width="1206" height="152"></div>`;
 export const NOTES_BOTTOM = `<div class="nbar bottom" aria-hidden="true"><img src="/notes/bottom.png" alt="" width="1206" height="164"></div>`;
 
-export const NOTE_HEAD = `<div class="note-head">
-  <p class="note-title">Blah</p>
+export const noteHead = (title) => `<div class="note-head">
+  <p class="note-title">${title}</p>
   <p class="note-line">Hey. I’m not sure how to say this but I’ve had something on my mind…,</p>
 </div>`;

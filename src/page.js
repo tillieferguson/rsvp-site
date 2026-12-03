@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, NOTE_HEAD, NOTES_COLOR } from "./notes.js";
+import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, noteHead, NOTES_COLOR } from "./notes.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -228,7 +228,7 @@ ${NOTES_BOTTOM}
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
       <div class="content">
-        ${NOTE_HEAD}
+        ${noteHead(esc(EVENT.title))}
         <h1 class="title">${words.map((w, i) => `<span class="w w${Math.min(i + 1, 4)}">${esc(w)}</span>`).join("")}</h1>
         <p class="grass">${esc(COPY.burst)}</p>
         <div class="grow"></div>
