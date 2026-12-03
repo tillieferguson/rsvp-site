@@ -249,7 +249,7 @@ ${NOTES_BOTTOM}
       <p class="sticker pull">${esc(COPY.pull)}</p>
       ${pair("fight", 44, 2, "worse", 46, -2)}
       ${peeks.length ? `<div class="peeks">
-        <p class="peek-head">sneak peeks — tea people are bringing</p>
+        <p class="peek-head">sneak peeks: tea people are bringing</p>
         ${peeks.map((t, i) => `<p class="peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
       </div>` : ""}
       <div class="answer">
