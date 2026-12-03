@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, noteHead, NOTES_COLOR } from "./notes.js";
+import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_BOTTOM, CLASSIC_JS, classicTop, classicDate } from "./notes.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -22,7 +22,6 @@ const COPY = {
 // w = width, l = left, t = top (% of the first screen).
 const COLLAGE = [
   { img: "totem",      w: "clamp(72px,11vw,140px)",  l: "2%",  t: "2%",  r: -4 },
-  { img: "socializing",w: "clamp(118px,19vw,228px)", l: "31%", t: "3%",  r: 2 },
   { img: "pleading",   w: "clamp(84px,13vw,165px)",  l: "76%", t: "2%",  r: 4 },
   { img: "fajitas",    w: "clamp(74px,11vw,140px)",  l: "20%", t: "23%", r: -3 },
   { img: "lesbian",    w: "clamp(78px,12vw,148px)",  l: "60%", t: "14%", r: 3 },
@@ -72,10 +71,10 @@ export function publicPage({ status, src, peeks = [] }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(EVENT.title)}</title>
 <meta name="description" content="${esc(EVENT.tagline)}">
-<meta name="theme-color" content="${NOTES_COLOR}">
+<meta name="theme-color" content="${CLASSIC_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #f3e6cf; --ink: #121212; --toner: #3a3a38; --tape: rgba(220,216,200,.75);
@@ -197,6 +196,7 @@ export function publicPage({ status, src, peeks = [] }) {
   .title .w1, .title .w3 { background: var(--slip); color: var(--ink); }
   .btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
 ${NOTES_CSS}
+${CLASSIC_CSS}
   [hidden] { display: none !important; }
 
   @media (min-width: 640px) {
@@ -209,16 +209,15 @@ ${NOTES_CSS}
     @keyframes paste { from { transform: rotate(-7deg) translateY(-12px); opacity: 0 } to { transform: rotate(-2deg); opacity: 1 } }
   }
 </style>
-</head><body class="plain-note">
+</head><body class="plain-note classic">
 ${ROUGH_FILTER}
-${NOTES_TOP}
-${NOTES_BOTTOM}
-<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>
+${classicTop(esc(EVENT.title), `<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>`)}
+${CLASSIC_BOTTOM}
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
       <div class="content">
-        ${noteHead(esc(EVENT.title))}
+        ${noteHead(esc(EVENT.title), classicDate(esc(day) + " &nbsp; " + esc(time)))}
         <div class="grow"></div>
         <div class="dated">
           <div class="slip">
@@ -231,7 +230,6 @@ ${NOTES_BOTTOM}
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
-      ${mob("socializing", "width:74%; align-self:center; transform:rotate(-2deg)")}
       <p class="sticker">${esc(COPY.gather)}</p>
       ${pair("pleading", 38, -4, "fajitas", 30, 4)}
       ${question(0, "r", 1.6)}
@@ -239,17 +237,17 @@ ${NOTES_BOTTOM}
       ${question(1, "l", -1.2)}
       ${pair("stool", 36, 3, "heart", 42, -3)}
       ${question(2, "r", -.8)}
-      ${mob("talking", "width:52%; align-self:flex-start; margin-left:3%; transform:rotate(-3deg)")}
+      ${pair("talking", 52, -3, "totem", 24, 4)}
       ${question(3, "l", 1.8)}
-      ${pair("masochist", 38, -3, "neck", 34, 3)}
+      ${mob("couch", "width:58%; align-self:flex-end; margin-right:4%; transform:rotate(-2deg)")}
       ${question(4, "l", -1.5)}
-      ${pair("couch", 56, -2, "totem", 22, 4)}
+      ${pair("masochist", 38, -3, "neck", 34, 3)}
       <p class="sticker">${esc(COPY.write)}</p>
       ${pair("cancelled", 38, -3, "lesbianant", 34, 4)}
       <p class="sticker pull">${esc(COPY.pull)}</p>
       ${pair("fight", 44, 2, "worse", 46, -2)}
       ${peeks.length ? `<div class="peeks">
-        <p class="peek-head">sneak peeks — tea people are bringing</p>
+        <p class="peek-head">sneak peeks: tea people are bringing</p>
         ${peeks.map((t, i) => `<p class="peek ${i % 2 ? "r" : "l"}" style="transform:rotate(${[-1.4, 1.2, -.6, 1.6, -1, .8, -1.8, 1][i % 8]}deg)">“${esc(t)}”</p>`).join("\n        ")}
       </div>` : ""}
       <div class="answer">
@@ -301,6 +299,7 @@ ${NOTES_BOTTOM}
       $("now-going").hidden = status !== "maybe";
     }
     scrollTo(0, 0);
+    if (window.snapLines) snapLines();
   }
   async function answer(btn, status) {
     const label = btn.textContent; btn.disabled = true; btn.textContent = "…";
@@ -331,7 +330,9 @@ ${NOTES_BOTTOM}
       else { note.textContent = "got it. can't wait. got more? send another."; box.value = ""; }
     } catch { note.textContent = "didn't go through. try again?"; }
     note.hidden = false; btn.disabled = false; btn.textContent = "send it";
+    if (window.snapLines) snapLines();
   });
 </script>
+${CLASSIC_JS}
 </body></html>`;
 }

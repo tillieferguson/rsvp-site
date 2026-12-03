@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, NOTES_TOP, NOTES_BOTTOM, NOTES_COLOR } from "./notes.js";
+import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_BOTTOM, CLASSIC_JS, classicTop } from "./notes.js";
 
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
@@ -29,10 +29,10 @@ export function aboutPage() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(ABOUT.heading)} · ${esc(EVENT.title)}</title>
-<meta name="theme-color" content="${NOTES_COLOR}">
+<meta name="theme-color" content="${CLASSIC_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #e6e5e0; --slip: #f3e6cf; --ink: #121212; --tape: rgba(220,216,200,.75);
@@ -67,16 +67,18 @@ export function aboutPage() {
   h1, a.btn.solid { background-image: ${INK_BG}; }
   a.btn.solid { background-color: #ffd60a; color: var(--ink); border-color: #ffd60a; }
 ${NOTES_CSS}
+${CLASSIC_CSS}
 </style>
-</head><body class="plain-note">
+</head><body class="plain-note classic">
 ${ROUGH_FILTER}
-${NOTES_TOP}
-${NOTES_BOTTOM}
+${classicTop("about us", `<span class="cplus" aria-hidden="true">+</span>`)}
+${CLASSIC_BOTTOM}
 <main>
   <h1>${esc(ABOUT.heading)}</h1>
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
   ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
   <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>
 </main>
+${CLASSIC_JS}
 </body></html>`;
 }

@@ -17,7 +17,7 @@ export default {
 
     // ── public ──────────────────────────────────────────────
     // SECURITY: rate-limiting for "/" and "/rsvp" is intentionally left to the
-    // Cloudflare WAF (dashboard rate-limiting rules) rather than done in code —
+    // Cloudflare WAF (dashboard rate-limiting rules) rather than done in code,
     // a D1 write per public request would add cost/latency on the hot path.
     // /friends is the link to text to friends: same page, counted as "friends" instead of a poster.
     if ((path === "/" || path === "/friends") && req.method === "GET") {
@@ -88,7 +88,7 @@ export default {
         const rec = await env.DB.prepare("SELECT fails, locked_until FROM login_attempts WHERE ip = ?").bind(ip).first();
         if (rec && rec.locked_until > now) {
           const retry = rec.locked_until - now;
-          return new Response(loginPage("too many attempts — try again later"), {
+          return new Response(loginPage("too many attempts. try again later"), {
             status: 429, headers: { ...htmlHeaders, "Retry-After": String(retry) } });
         }
         const form = await req.formData();

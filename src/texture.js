@@ -10,7 +10,7 @@ const noise = (id, w, freq, octaves, seed, rgb, alpha) => svg(w, w,
   `<feColorMatrix values='0 0 0 0 ${rgb[0]}  0 0 0 0 ${rgb[1]}  0 0 0 0 ${rgb[2]}  ${alpha}'/></filter>` +
   `<rect width='100%' height='100%' filter='url(#${id})'/>`);
 
-const DARK_GRAIN = noise("g", 240, ".9", 3, 0, [".22", ".14", ".06"], "-1.1 0 0 0 .62");
+export const DARK_GRAIN = noise("g", 240, ".9", 3, 0, [".22", ".14", ".06"], "-1.1 0 0 0 .62");
 const LIGHT_GRAIN = noise("c", 600, ".38", 2, 5, ["1", ".93", ".82"], "-1.5 0 0 0 .6");
 const INK_GAPS = noise("s", 160, ".7", 2, 9, [".98", ".97", ".95"], "0 0 0 -16 4.6");
 

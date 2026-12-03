@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────
 //  EDIT THIS. It's the only thing you need to change per event.
-//  (The page's own words — the pitch and the questions — are in src/page.js.)
+//  (The page's own words, the pitch and the questions, are in src/page.js.)
 // ─────────────────────────────────────────────────────────────
 export const EVENT = {
   title: "Communication Support Night",     // big words on the page, one sticker per word
