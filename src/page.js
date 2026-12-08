@@ -62,7 +62,7 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 
 // The public page: paste-up stickers over a grass field.
 // status: null (hasn't answered), "going" or "maybe"
-export function publicPage({ status, src, peeks = [] }) {
+export function publicPage({ status, src, peeks = [], phone = "" }) {
   const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
   return `<!doctype html>
@@ -188,9 +188,9 @@ export function publicPage({ status, src, peeks = [] }) {
   .tea label { font-size: 19px; text-transform: uppercase; }
   .tea label span { text-transform: none; font-size: 15px; }
   .tea-hint { margin: 0; font-size: 14px; line-height: 1.35; }
-  .tea textarea { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
+  .tea textarea, .tea input { font: 400 16px/1.4 var(--type); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 10px;
                   width: 100%; resize: vertical; border-radius: 0; }
-  .tea textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
+  .tea textarea:focus-visible, .tea input:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
   .title .w, .slip, .sticker, .btn, .tea, .count-note, .kicker, .tag, .peeks, .peek-head { filter: url(#rough); }
   .btn.solid, .peek-head { background-image: ${INK_BG}; }
   .title .w1, .title .w3 { background: var(--slip); color: var(--ink); }
@@ -270,6 +270,14 @@ ${notesList([{ title: esc(EVENT.title), href: "/", when: esc(day), current: true
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
       </div>
+      <form class="tea num" id="num-form">
+        <label for="num-text">want the location?</label>
+        <p class="tea-hint">leave your number and we'll text you when it's set. it's only for location updates, and we delete them after the night.</p>
+        <input id="num-text" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="your number" value="${esc(phone)}" required>
+        <button class="btn solid" type="submit" id="num-send">${phone ? "update my number" : "text me the location"}</button>
+        <button class="btn back" type="button" id="num-remove" ${phone ? "" : "hidden"}>remove my number</button>
+        <p class="tea-hint" id="num-note" role="status" ${phone ? "" : "hidden"}>${phone ? "you're on the list for a location text." : ""}</p>
+      </form>
       <form class="tea" id="tea-form">
         <label for="tea-text">spill your tea <span>(anonymous)</span></label>
         <p class="tea-hint">what drama are you bringing? no names, we can't see who sent it. we might post some as sneak peeks.</p>
@@ -315,11 +323,34 @@ ${notesList([{ title: esc(EVENT.title), href: "/", when: esc(day), current: true
     try {
       await post("/rsvp/cancel", {});
       $("count-note").textContent = "ok, you're off the list";
+      numReset("");
       show(null);
     } catch { b.textContent = "try again"; }
     b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
   });
   $("see-invite").addEventListener("click", () => show(null));
+  function numReset(note) {
+    $("num-send").textContent = "text me the location"; $("num-remove").hidden = true;
+    $("num-note").textContent = note; $("num-note").hidden = !note;
+    if (window.snapLines) snapLines();
+  }
+  $("num-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("num-send"), note = $("num-note"), box = $("num-text");
+    btn.disabled = true; btn.textContent = "…";
+    try {
+      const r = await fetch("/number", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: box.value }) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) { note.textContent = out.error || "didn't go through. try again?"; btn.textContent = $("num-remove").hidden ? "text me the location" : "update my number"; }
+      else { note.textContent = "got it. we'll text you the location."; btn.textContent = "update my number"; $("num-remove").hidden = false; }
+    } catch { note.textContent = "didn't go through. try again?"; btn.textContent = "text me the location"; }
+    note.hidden = false; btn.disabled = false;
+    if (window.snapLines) snapLines();
+  });
+  $("num-remove").addEventListener("click", async () => {
+    try { await post("/number/delete", {}); $("num-text").value = ""; numReset("removed. you won't get a text."); }
+    catch { $("num-note").textContent = "didn't go through. try again?"; $("num-note").hidden = false; }
+  });
   window.onNoteTrash = () => {
     if ($("going").hidden) return false;
     window.noteSay("take back your RSVP?", [

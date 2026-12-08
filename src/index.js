@@ -35,7 +35,8 @@ export default {
       const saved = row ? row.status || "going" : null;
       const status = preview === "going" || preview === "maybe" ? preview : preview === "landing" ? null : saved;
       const peeks = (await env.DB.prepare("SELECT text FROM tea WHERE shown = 1 ORDER BY id DESC LIMIT 8").all()).results.map((r) => r.text);
-      return withVisitor(new Response(publicPage({ status, src, peeks }), { headers: htmlHeaders }), v);
+      const num = await env.DB.prepare("SELECT phone FROM numbers WHERE visitor = ?").bind(v.id).first();
+      return withVisitor(new Response(publicPage({ status, src, peeks, phone: num ? num.phone : "" }), { headers: htmlHeaders }), v);
     }
 
     if (path === "/rsvp" && req.method === "POST") {
@@ -70,7 +71,33 @@ export default {
 
     if (path === "/rsvp/cancel" && req.method === "POST") {
       const v = visitor(req);
-      await env.DB.prepare("DELETE FROM rsvps WHERE visitor = ?").bind(v.id).run();
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM rsvps WHERE visitor = ?").bind(v.id),
+        env.DB.prepare("DELETE FROM numbers WHERE visitor = ?").bind(v.id),
+      ]);
+      return withVisitor(Response.json({ ok: true }), v);
+    }
+
+    // Optional phone number, only so the organizers can text the location. One per phone/visitor;
+    // removed when they cancel their RSVP or tap "remove my number".
+    if (path === "/number" && req.method === "POST") {
+      const v = visitor(req);
+      const body = await req.json().catch(() => ({}));
+      const raw = String(body.phone || "").trim().slice(0, 30);
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length < 7 || digits.length > 15) {
+        return withVisitor(Response.json({ error: "that doesn't look like a phone number" }, { status: 400 }), v);
+      }
+      const rsvp = await env.DB.prepare("SELECT 1 FROM rsvps WHERE visitor = ?").bind(v.id).first();
+      if (!rsvp) return withVisitor(Response.json({ error: "tap i'm in or maybe first" }, { status: 400 }), v);
+      const phone = (raw.startsWith("+") ? "+" : "") + digits;
+      await env.DB.prepare("INSERT INTO numbers (visitor, phone, ts) VALUES (?, ?, ?) ON CONFLICT(visitor) DO UPDATE SET phone = excluded.phone, ts = excluded.ts")
+        .bind(v.id, phone, Date.now()).run();
+      return withVisitor(Response.json({ ok: true, phone }), v);
+    }
+    if (path === "/number/delete" && req.method === "POST") {
+      const v = visitor(req);
+      await env.DB.prepare("DELETE FROM numbers WHERE visitor = ?").bind(v.id).run();
       return withVisitor(Response.json({ ok: true }), v);
     }
 
@@ -127,6 +154,12 @@ export default {
       if (path === "/admin") return new Response(adminApp({ origin: url.origin }), { headers: htmlHeaders });
       if (path === "/admin/api/data" && req.method === "GET") return Response.json(await dashboard(env.DB));
       if (path === "/admin/api/posters" && req.method === "POST") return savePoster(env.DB, await req.json().catch(() => ({})));
+      if (path === "/admin/api/numbers/delete" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        if (b.all === true) await env.DB.prepare("DELETE FROM numbers").run();
+        else await env.DB.prepare("DELETE FROM numbers WHERE phone = ?").bind(String(b.phone || "")).run();
+        return Response.json({ ok: true });
+      }
       const tm = path.match(/^\/admin\/api\/tea\/(\d{1,12})$/);
       if (tm && req.method === "POST") {
         const b = await req.json().catch(() => ({}));
@@ -161,6 +194,7 @@ async function ensureSchema(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT PRIMARY KEY, fails INTEGER, locked_until INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS tea (id INTEGER PRIMARY KEY, text TEXT NOT NULL, ts INTEGER, shown INTEGER NOT NULL DEFAULT 0)"),
     db.prepare("CREATE TABLE IF NOT EXISTS tea_limits (visitor TEXT PRIMARY KEY, n INTEGER NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS numbers (visitor TEXT PRIMARY KEY, phone TEXT NOT NULL, ts INTEGER)"),
     db.prepare("CREATE INDEX IF NOT EXISTS events_src ON events (src)"),
   ]);
   // Added later: "going" or "maybe". Older rows have no status and count as going.
@@ -172,7 +206,7 @@ async function dashboard(db) {
   // off is interpolated directly into SQL below, so it must be a safe integer.
   let off = Math.round(tzOffsetMs() / 1000);
   if (!Number.isInteger(off)) off = 0;
-  const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp, tea] = await db.batch([
+  const [totals, rsvpTotal, bySrc, rsvpBySrc, posters, daily, dailyRsvp, tea, numbers] = await db.batch([
     db.prepare("SELECT COUNT(*) scans, COUNT(DISTINCT visitor) people FROM events WHERE kind='scan'"),
     db.prepare("SELECT SUM(COALESCE(status,'going')='going') going, SUM(status='maybe') maybe FROM rsvps"),
     db.prepare("SELECT src, COUNT(*) scans, COUNT(DISTINCT visitor) people, MAX(ts) last FROM events WHERE kind='scan' GROUP BY src"),
@@ -181,6 +215,7 @@ async function dashboard(db) {
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM events WHERE kind='scan' GROUP BY day ORDER BY day DESC LIMIT 21`),
     db.prepare(`SELECT date((ts/1000) + ${off}, 'unixepoch') day, COUNT(*) n FROM rsvps WHERE COALESCE(status,'going')='going' GROUP BY day ORDER BY day DESC LIMIT 21`),
     db.prepare("SELECT id, text, ts, shown FROM tea ORDER BY id DESC LIMIT 300"),
+    db.prepare("SELECT n.phone, n.ts, r.status, r.visitor IS NOT NULL AS rsvped FROM numbers n LEFT JOIN rsvps r ON r.visitor = n.visitor ORDER BY n.ts DESC"),
   ]);
   const stat = Object.fromEntries(bySrc.results.map((r) => [r.src || "", { scans: r.scans, people: r.people, last: r.last, going: 0, maybe: 0 }]));
   for (const r of rsvpBySrc.results) Object.assign(stat[r.src || ""] ??= { scans: 0, people: 0, last: null }, { going: r.going || 0, maybe: r.maybe || 0 });
@@ -196,6 +231,7 @@ async function dashboard(db) {
     other,
     daily: daily.results.reverse().map((d) => ({ day: d.day, scans: d.n, going: rsvpDays[d.day] || 0 })),
     tea: tea.results,
+    numbers: numbers.results.map((n) => ({ phone: n.phone, ts: n.ts, status: n.rsvped ? n.status || "going" : "no rsvp" })),
   };
 }
 

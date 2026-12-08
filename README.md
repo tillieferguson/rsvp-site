@@ -7,6 +7,7 @@ A one-page RSVP site for poster QR codes, plus a private back office. It runs as
 | URL | Who | What |
 | --- | --- | --- |
 | `/` | everyone | The page people land on after scanning. Each visit counts as a scan. Tapping "i'm in" or "maybe" counts as an RSVP, and people can change their answer or tap "never mind" to take it back. |
+| `/number` | everyone | Where the optional "want the location?" box on the "you're going" screen saves a phone number, so you can text people the location. One number per phone; it's removed if they tap "remove my number" or "never mind". In `/admin`, **numbers** lists them with **copy all numbers**, **copy going only** and **delete all** (do that after the event). The site doesn't send texts itself. |
 | `/tea` | everyone | Where the "spill your tea" box on the "you're going" screen sends its anonymous notes. They're saved without any link to the phone or the RSVP, at most 5 per phone. They show up under **tea** in `/admin`, and only the ones you mark "show as sneak peek" appear on the invite. |
 | `/about` | everyone | The about page, opened from the yellow "?" in the top right corner. Its words are at the top of `src/about.js`. |
 | `/friends` | your friends | The same page, for texting to friends. Its visits and RSVPs are counted on their own in `/admin`, not as a poster. |
