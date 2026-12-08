@@ -212,6 +212,12 @@ export const CLASSIC_JS = `<script>
       } else { toast.hidden = false; tt = setTimeout(function () { toast.hidden = true; }, 2600); }
     }
     window.noteSay = say;
+    function dismiss() { if (toast && !toast.hidden) { clearTimeout(tt); toast.hidden = true; } }
+    document.addEventListener("pointerdown", function (e) {
+      if (!toast || toast.hidden || toast.contains(e.target) || e.target.closest("#note-trash, #note-share")) return;
+      dismiss();
+    });
+    addEventListener("keydown", function (e) { if (e.key === "Escape") dismiss(); });
     var share = document.getElementById("note-share");
     if (share) share.addEventListener("click", function () {
       var url = location.origin + "/?p=shared", data = { title: document.title, text: "come to this with me?", url: url };
