@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
-import { esc } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_BOTTOM, CLASSIC_JS, classicTop } from "./notes.js";
+import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicBottom, notesList } from "./notes.js";
+import { esc, whenText } from "./util.js";
 
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
@@ -72,7 +72,8 @@ ${CLASSIC_CSS}
 </head><body class="plain-note classic">
 ${ROUGH_FILTER}
 ${classicTop("about us", `<span class="cplus" aria-hidden="true">+</span>`)}
-${CLASSIC_BOTTOM}
+${classicBottom({ prev: "/", next: null })}
+${notesList([{ title: esc(EVENT.title), href: "/", when: esc(whenText().day) }, { title: "about us", href: "/about", when: "about", current: true }])}
 <main>
   <h1>${esc(ABOUT.heading)}</h1>
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}

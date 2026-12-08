@@ -106,6 +106,34 @@ export const CLASSIC_CSS = `
   .classic .cbar-bottom { bottom: 0; padding: 18px 26px calc(env(safe-area-inset-bottom, 0px) + 10px) 46px; color: #93502c;
     background: linear-gradient(rgba(251,243,164,0), #fbf3a4 38%); display: flex; justify-content: space-between; }
   .classic .cbar-bottom .faded { opacity: .4; }
+  .classic .cbar-bottom { align-items: center; }
+  .classic .ctool { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; margin: -7px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; border-radius: 50%; }
+  .classic span.ctool { pointer-events: none; }
+  .classic .ctool:focus-visible, .classic .cback:focus-visible, .classic .nlist a:focus-visible, .classic .nlist-done:focus-visible { outline: 3px solid #93502c; outline-offset: 2px; }
+  .classic a.ctool:active, .classic button.ctool:active { transform: scale(.9); }
+  .classic .cback { pointer-events: auto; cursor: pointer; color: #fff; font: inherit; }
+  .classic .ctoast { position: fixed; z-index: 45; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); transform: translateX(-50%) rotate(-1deg);
+    width: max-content; max-width: min(320px, calc(100% - 32px)); padding: 10px 14px; display: grid; gap: 8px; text-align: center;
+    font: 700 19px/1.3 var(--hand); color: #33261c; background: #fffbe0; border: 1.5px solid rgba(147,80,44,.6); border-radius: 10px; box-shadow: 0 4px 14px rgba(60,35,20,.3); }
+  .classic .ctoast .row { display: flex; gap: 8px; justify-content: center; }
+  .classic .ctoast button { font: 700 17px/1 var(--hand); min-height: 40px; padding: 0 12px; border-radius: 9px; cursor: pointer; color: #93502c; background: none; border: 2px solid rgba(147,80,44,.7); }
+  .classic .ctoast button.yes { color: #fff8e0; border-color: #3e2516; background: linear-gradient(#86593f, #4a2d1d); }
+  .classic .shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px) rotate(-6deg); } 40%, 80% { transform: translateX(5px) rotate(6deg); } }
+  .classic .nlist { position: fixed; z-index: 50; top: 0; bottom: 0; left: 0; right: 0; max-width: 640px; margin: 0 auto; overflow-y: auto;
+    padding-top: env(safe-area-inset-top, 0px); background: ${DARK_GRAIN}, #fbf3a4; }
+  .classic .nlist[hidden] { display: none; }
+  .classic .nlist-bar { position: sticky; top: 0; height: ${BAR}px; display: flex; align-items: center; justify-content: center; position: relative; color: #fff;
+    font: 700 20px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-shadow: 0 -1px 0 rgba(0,0,0,.55);
+    background: ${DARK_GRAIN}, linear-gradient(#86593f, #5e3b27 55%, #4a2d1d); box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+  .classic .nlist-done { position: absolute; right: 8px; top: 7px; width: auto; padding: 0 10px; font-size: 14px; color: #fff; cursor: pointer; }
+  .classic .nlist ul { list-style: none; margin: 0; padding: 0; }
+  .classic .nlist a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 46px; text-decoration: none; color: #33261c;
+    border-bottom: 1px solid rgba(120,118,100,.42); font: 400 22px/1.2 var(--hand); }
+  .classic .nlist a::after { content: "›"; font: 400 24px/1 -apple-system, Arial, sans-serif; color: #a2603e; }
+  .classic .nl-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .classic .nl-d { flex: none; font: 400 14px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #8d876c; }
+  @media (prefers-reduced-motion: reduce) { .classic .shake { animation: none; } }
   .classic .note-head, .classic .note-title, .classic .note-line { font-family: var(--hand); color: inherit; }
   .classic .note-head { margin: 0; }
   .classic .note-date { margin: 0; display: flex; justify-content: space-between; font: 700 17px/${LINE}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #a2603e; }
@@ -140,12 +168,20 @@ export const CLASSIC_CSS = `
   .classic a.btn.solid { color: #fff8e0; }`;
 
 export const classicTop = (title, right) => `<div class="nbar cbar-top"><div class="cbar-in">
-  <span class="cback" aria-hidden="true">Notes</span>
+  <button class="cback" type="button" id="notes-open" aria-haspopup="dialog">Notes</button>
   <span class="ctitle" aria-hidden="true">${title}</span>
   ${right}
 </div></div>`;
 
-export const CLASSIC_BOTTOM = `<div class="nbar cbar-bottom" aria-hidden="true"><span class="faded">${PREV}</span>${SHARE}${TRASH}${NEXT}</div>`;
+const tool = (href, label, svg) => href ? `<a class="ctool" href="${href}" aria-label="${label}">${svg}</a>` : `<span class="ctool faded" aria-hidden="true">${svg}</span>`;
+
+export const classicBottom = ({ prev, next }) => `<nav class="nbar cbar-bottom" aria-label="note tools">${tool(prev, "previous note", PREV)}<button class="ctool" type="button" id="note-share" aria-label="share the invite">${SHARE}</button><button class="ctool" type="button" id="note-trash" aria-label="delete">${TRASH}</button>${tool(next, "next note", NEXT)}</nav>
+<div class="ctoast" id="ctoast" role="status" hidden></div>`;
+
+export const notesList = (rows) => `<div class="nlist" id="nlist" role="dialog" aria-modal="true" aria-label="notes" hidden>
+  <div class="nlist-bar"><span>Notes (${rows.length})</span><button class="cplus nlist-done" type="button" id="notes-close">Done</button></div>
+  <ul>${rows.map((r) => `<li><a href="${r.href}"${r.current ? ' aria-current="page" data-close' : ""}><span class="nl-t">${r.title}</span><span class="nl-d">${r.when}</span></a></li>`).join("")}</ul>
+</div>`;
 
 export const classicDate = (right) => `<p class="note-date">Today <span>${right}</span></p>`;
 
@@ -163,6 +199,40 @@ export const CLASSIC_JS = `<script>
       });
     }
     window.snapLines = snap;
+    var toast = document.getElementById("ctoast"), tt;
+    function say(text, actions) {
+      if (!toast) return;
+      clearTimeout(tt); toast.replaceChildren();
+      var p = document.createElement("span"); p.textContent = text; toast.append(p);
+      if (actions) {
+        var row = document.createElement("div"); row.className = "row";
+        actions.forEach(function (a) { var b = document.createElement("button"); b.type = "button"; b.textContent = a.label; if (a.yes) b.className = "yes";
+          b.addEventListener("click", function () { toast.hidden = true; if (a.run) a.run(); }); row.append(b); });
+        toast.append(row); toast.hidden = false; row.firstChild.focus();
+      } else { toast.hidden = false; tt = setTimeout(function () { toast.hidden = true; }, 2600); }
+    }
+    window.noteSay = say;
+    var share = document.getElementById("note-share");
+    if (share) share.addEventListener("click", function () {
+      var url = location.origin + "/?p=shared", data = { title: document.title, text: "come to this with me?", url: url };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say("link copied. send it to a friend"); }, function () { say(url); });
+      else say(url);
+    });
+    var trash = document.getElementById("note-trash");
+    if (trash) trash.addEventListener("click", function () {
+      if (window.onNoteTrash && window.onNoteTrash()) return;
+      trash.classList.remove("shake"); void trash.offsetWidth; trash.classList.add("shake");
+      say("you can't delete this one");
+    });
+    var list = document.getElementById("nlist"), open = document.getElementById("notes-open"), close = document.getElementById("notes-close");
+    function hideList() { list.hidden = true; open.focus(); }
+    if (list && open) {
+      open.addEventListener("click", function () { list.hidden = false; var f = list.querySelector("a"); if (f) f.focus(); });
+      close.addEventListener("click", hideList);
+      list.querySelectorAll("a[data-close]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); hideList(); }); });
+      addEventListener("keydown", function (e) { if (e.key === "Escape" && !list.hidden) hideList(); });
+    }
     var t; function later() { clearTimeout(t); t = setTimeout(snap, 60); }
     addEventListener("load", snap); addEventListener("resize", later);
     if (document.fonts) document.fonts.ready.then(snap);
