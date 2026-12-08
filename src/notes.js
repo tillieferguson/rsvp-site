@@ -81,7 +81,7 @@ export const CLASSIC_CSS = `
   :root { color-scheme: light; }
   body.classic { --hand: "Marker Felt", "Noteworthy", "Gochi Hand", "Comic Sans MS", cursive; position: relative; max-width: 640px; min-height: 100vh; min-height: 100svh; margin: 0 auto; color: #33261c;
     font-family: "Marker Felt", "Noteworthy", "Gochi Hand", "Comic Sans MS", cursive;
-    padding-top: calc(env(safe-area-inset-top, 0px) + ${BAR}px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + ${BAR}px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
     padding-left: 46px; padding-right: max(16px, env(safe-area-inset-right, 0px));
     background:
       linear-gradient(90deg, transparent 27px, rgba(160,84,60,.55) 27px 28.5px, transparent 28.5px 31px, rgba(160,84,60,.55) 31px 32.5px, transparent 32.5px),
@@ -233,7 +233,7 @@ export const CLASSIC_JS = `<script>
     addEventListener("keydown", function (e) { if (e.key === "Escape") dismiss(); });
     var share = document.getElementById("note-share");
     if (share) share.addEventListener("click", function () {
-      var url = location.origin + "/?p=shared", data = { title: document.title, text: "come to this with me?", url: url };
+      var url = location.origin + "/?p=shared", data = { url: url };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say("link copied. send it to a friend"); }, function () { say(url); });
       else say(url);

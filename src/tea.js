@@ -5,8 +5,9 @@ import { notePage } from "./about.js";
 // only the text (see the POST /tea route), never who sent it or their phone number.
 export const TEA_HINT = "what drama are you bringing? no names. we can't see who sent it, and it's not connected to your number if you give us one. we might post some as sneak peeks.";
 
-export function teaPage() {
+export function teaPage(origin = "") {
   return notePage({
+    origin,
     title: "spill your tea", path: "/tea", prev: "/about", next: null,
     main: `  <h1>spill your tea</h1>
   <form class="tea" id="tea-form">

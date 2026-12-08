@@ -37,7 +37,7 @@ export default {
       const status = preview === "going" || preview === "maybe" ? preview : preview === "landing" ? null : saved;
       const peeks = (await env.DB.prepare("SELECT text FROM tea WHERE shown = 1 ORDER BY id DESC LIMIT 8").all()).results.map((r) => r.text);
       const num = await env.DB.prepare("SELECT phone FROM numbers WHERE visitor = ?").bind(v.id).first();
-      return withVisitor(new Response(publicPage({ status, src, peeks, phone: num ? num.phone : "" }), { headers: htmlHeaders }), v);
+      return withVisitor(new Response(publicPage({ status, src, peeks, phone: num ? num.phone : "", origin: url.origin }), { headers: htmlHeaders }), v);
     }
 
     if (path === "/rsvp" && req.method === "POST") {
@@ -51,10 +51,10 @@ export default {
     }
 
     if (path === "/about" && req.method === "GET") {
-      return new Response(aboutPage(), { headers: htmlHeaders });
+      return new Response(aboutPage(url.origin), { headers: htmlHeaders });
     }
     if (path === "/tea" && req.method === "GET") {
-      return new Response(teaPage(), { headers: htmlHeaders });
+      return new Response(teaPage(url.origin), { headers: htmlHeaders });
     }
 
     // Anonymous "tea": stored with no visitor id, and the time rounded to the hour so it can't be

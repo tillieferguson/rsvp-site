@@ -560,7 +560,7 @@ function slugFromCode(text) {
   try { const u = new URL(text, ORIGIN); const s = u.searchParams.get("p"); return s ? s.toLowerCase() : null; } catch { return null; }
 }
 async function scanStart() {
-  scan.poster = null; $("scan-confirm").hidden = true; $("scan-again").hidden = true; $("scan-frame").hidden = false;
+  scan.poster = null; $("scan-confirm").hidden = true; $("scan-again").hidden = true; $("scan-frame").hidden = true;
   $("scan-place").value = "";
   scanStatus("point the camera at the poster's QR code.");
   if (!navigator.mediaDevices?.getUserMedia) return scanStatus("this browser can't use the camera. use the poster's card and tap pin here now.");
@@ -568,6 +568,7 @@ async function scanStart() {
     scan.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
   } catch { return scanStatus("camera blocked. allow camera access for this site in your browser settings, then try again."); }
   const v = $("scan-video"); v.srcObject = scan.stream; await v.play().catch(() => {});
+  $("scan-frame").hidden = false;
   if (!scan.detector && "BarcodeDetector" in window) { try { scan.detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch {} }
   const c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
   let busy = false;

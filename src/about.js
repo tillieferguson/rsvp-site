@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
 import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicBottom, allNotes, PLUS_LINK } from "./notes.js";
-import { esc, whenText } from "./util.js";
+import { esc, whenText, previewMeta } from "./util.js";
 
 // ─────────────────────────────────────────────────────────────
 //  The about page (/about), reached from the hidden "?" at the end of
@@ -23,19 +23,20 @@ const ABOUT = {
   links: [],
 };
 
-export function aboutPage() {
-  return notePage({ title: ABOUT.heading, path: "/about", prev: "/", next: "/tea", main: `  <h1>${esc(ABOUT.heading)}</h1>
+export function aboutPage(origin = "") {
+  return notePage({ origin, title: ABOUT.heading, path: "/about", prev: "/", next: "/tea", main: `  <h1>${esc(ABOUT.heading)}</h1>
   ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
   ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
   <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>` });
 }
 
-export function notePage({ title, path, prev, next, main, script = "" }) {
+export function notePage({ origin = "", title, path, prev, next, main, script = "" }) {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)} · ${esc(EVENT.title)}</title>
+${previewMeta(origin, EVENT.title, EVENT.tagline)}
 <meta name="theme-color" content="${CLASSIC_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

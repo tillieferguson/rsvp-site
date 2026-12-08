@@ -1,5 +1,5 @@
 import { EVENT } from "./event.js";
-import { esc, googleCalLink, whenText } from "./util.js";
+import { esc, googleCalLink, whenText, previewMeta } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
 import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicDate, classicBottom, allNotes, PLUS_LINK } from "./notes.js";
 import { TEA_HINT } from "./tea.js";
@@ -63,7 +63,7 @@ const QUESTION_MARK = `<svg viewBox="0 0 100 120" aria-hidden="true" focusable="
 
 // The public page: paste-up stickers over a grass field.
 // status: null (hasn't answered), "going" or "maybe"
-export function publicPage({ status, src, peeks = [], phone = "" }) {
+export function publicPage({ status, src, peeks = [], phone = "", origin = "" }) {
   const answered = status === "going" || status === "maybe";
   const { day, time } = whenText();
   return `<!doctype html>
@@ -72,6 +72,7 @@ export function publicPage({ status, src, peeks = [], phone = "" }) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(EVENT.title)}</title>
 <meta name="description" content="${esc(EVENT.tagline)}">
+${previewMeta(origin, EVENT.title, EVENT.tagline)}
 <meta name="theme-color" content="${CLASSIC_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
