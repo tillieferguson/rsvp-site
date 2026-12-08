@@ -102,6 +102,8 @@ export const CLASSIC_CSS = `
   .classic .cbar-top .secret:hover, .classic .cbar-top .secret:focus-visible { transform: none; background: linear-gradient(#7d5238, #4b2d1b); }
   .classic .cplus { flex: none; width: 40px; height: 32px; display: grid; place-items: center; font-size: 24px; font-weight: 700; text-shadow: 0 -1px 0 rgba(0,0,0,.5);
     background: linear-gradient(#6d4631, #3e2516); border: 1px solid #2a180d; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+  .classic a.cplus { pointer-events: auto; text-decoration: none; color: #fff; }
+  .classic a.cplus:focus-visible { outline: 3px solid #ffd60a; outline-offset: 2px; }
   .classic .cbar-top .secret:focus-visible { outline: 3px solid #ffd60a; outline-offset: 2px; }
   .classic .cbar-bottom { bottom: 0; padding: 18px 26px calc(env(safe-area-inset-bottom, 0px) + 10px) 46px; color: #93502c;
     background: linear-gradient(rgba(251,243,164,0), #fbf3a4 38%); display: flex; justify-content: space-between; }
@@ -115,6 +117,7 @@ export const CLASSIC_CSS = `
   .classic .ctoast { position: fixed; z-index: 45; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); transform: translateX(-50%) rotate(-1deg);
     width: max-content; max-width: min(320px, calc(100% - 32px)); padding: 10px 14px; display: grid; gap: 8px; text-align: center;
     font: 700 19px/1.3 var(--hand); color: #33261c; background: #fffbe0; border: 1.5px solid rgba(147,80,44,.6); border-radius: 10px; box-shadow: 0 4px 14px rgba(60,35,20,.3); }
+  .classic .ctoast[hidden], .classic [hidden] { display: none !important; }
   .classic .ctoast .row { display: flex; gap: 8px; justify-content: center; }
   .classic .ctoast button { font: 700 17px/1 var(--hand); min-height: 40px; padding: 0 12px; border-radius: 9px; cursor: pointer; color: #93502c; background: none; border: 2px solid rgba(147,80,44,.7); }
   .classic .ctoast button.yes { color: #fff8e0; border-color: #3e2516; background: linear-gradient(#86593f, #4a2d1d); }
@@ -154,7 +157,9 @@ export const CLASSIC_CSS = `
   .classic .peek-head, .classic .count-note, .classic .tea-hint, .classic .kicker { font-size: 18px; line-height: ${LINE}px; color: #7a6248; text-transform: none; letter-spacing: 0; font-weight: 400; }
   .classic .stamp { font-size: 46px; line-height: ${LINE * 2}px; font-weight: 700; color: #33261c; }
   .classic .tea label { font-size: 23px; line-height: ${LINE}px; }
-  .classic .tea { gap: 0; }
+  .classic .tea { gap: 0; display: grid; align-self: stretch; width: 100%; }
+  .classic .tea textarea, .classic .tea input { display: block; width: 100%; padding: 0 10px; resize: vertical; }
+  .classic .tea .btn { width: 100%; }
   .classic .tea textarea, .classic .tea input { margin: 6px 0; font: 400 21px/${LINE}px "Marker Felt", "Noteworthy", "Gochi Hand", cursive; color: #33261c; border: 1.5px solid rgba(147,80,44,.55);
     border-radius: 10px; background: rgba(255,255,255,.35); }
   .classic .btn { font-family: var(--hand); font-size: 21px; font-weight: 700; border-radius: 12px; color: #93502c; background: rgba(255,255,255,.3);
@@ -182,6 +187,14 @@ export const notesList = (rows) => `<div class="nlist" id="nlist" role="dialog" 
   <div class="nlist-bar"><span>Notes (${rows.length})</span><button class="cplus nlist-done" type="button" id="notes-close">Done</button></div>
   <ul>${rows.map((r) => `<li><a href="${r.href}"${r.current ? ' aria-current="page" data-close' : ""}><span class="nl-t">${r.title}</span><span class="nl-d">${r.when}</span></a></li>`).join("")}</ul>
 </div>`;
+
+export const PLUS_LINK = `<a class="cplus" href="/tea" aria-label="spill your tea, anonymously">+</a>`;
+
+export const allNotes = (current, day) => notesList([
+  { title: "Communication Support Night", href: "/", when: day, current: current === "/" },
+  { title: "about us", href: "/about", when: "about", current: current === "/about" },
+  { title: "spill your tea", href: "/tea", when: "anonymous", current: current === "/tea" },
+]);
 
 export const classicDate = (right) => `<p class="note-date">Today <span>${right}</span></p>`;
 

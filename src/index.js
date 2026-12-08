@@ -3,6 +3,7 @@ import { ics, slugify, tzOffsetMs, timingSafeEqual } from "./util.js";
 import { publicPage } from "./page.js";
 import { loginPage, adminApp } from "./admin.js";
 import { aboutPage } from "./about.js";
+import { teaPage } from "./tea.js";
 
 const BOT = /bot|crawl|spider|preview|facebookexternalhit|slackbot|whatsapp|telegram|discord|embedly|vkshare|skypeuripreview|bitlybot|curl|wget|python-requests|headless/i;
 const FRIENDS = "friends";
@@ -51,6 +52,9 @@ export default {
 
     if (path === "/about" && req.method === "GET") {
       return new Response(aboutPage(), { headers: htmlHeaders });
+    }
+    if (path === "/tea" && req.method === "GET") {
+      return new Response(teaPage(), { headers: htmlHeaders });
     }
 
     // Anonymous "tea": stored with no visitor id, and the time rounded to the hour so it can't be
