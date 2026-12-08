@@ -14,6 +14,17 @@ export function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
+export const previewMeta = (origin, title, description) => [
+  `<meta property="og:type" content="website">`,
+  `<meta property="og:title" content="${esc(title)}">`,
+  `<meta property="og:description" content="${esc(description)}">`,
+  `<meta property="og:image" content="${esc(origin)}/preview.jpg">`,
+  `<meta property="og:image:width" content="1200">`,
+  `<meta property="og:image:height" content="630">`,
+  `<meta name="twitter:card" content="summary_large_image">`,
+  `<meta name="twitter:image" content="${esc(origin)}/preview.jpg">`,
+].join("\n");
+
 export const slugify = (s) =>
   String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
