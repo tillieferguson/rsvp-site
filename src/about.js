@@ -1,6 +1,6 @@
 import { EVENT } from "./event.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicBottom, notesList } from "./notes.js";
+import { NOTES_CSS, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicBottom, allNotes, PLUS_LINK } from "./notes.js";
 import { esc, whenText } from "./util.js";
 
 // ─────────────────────────────────────────────────────────────
@@ -24,11 +24,18 @@ const ABOUT = {
 };
 
 export function aboutPage() {
+  return notePage({ title: ABOUT.heading, path: "/about", prev: "/", next: "/tea", main: `  <h1>${esc(ABOUT.heading)}</h1>
+  ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
+  ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
+  <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>` });
+}
+
+export function notePage({ title, path, prev, next, main, script = "" }) {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(ABOUT.heading)} · ${esc(EVENT.title)}</title>
+<title>${esc(title)} · ${esc(EVENT.title)}</title>
 <meta name="theme-color" content="${CLASSIC_COLOR}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,15 +78,13 @@ ${CLASSIC_CSS}
 </style>
 </head><body class="plain-note classic">
 ${ROUGH_FILTER}
-${classicTop("about us", `<span class="cplus" aria-hidden="true">+</span>`)}
-${classicBottom({ prev: "/", next: null })}
-${notesList([{ title: esc(EVENT.title), href: "/", when: esc(whenText().day) }, { title: "about us", href: "/about", when: "about", current: true }])}
+${classicTop(esc(title), PLUS_LINK)}
+${classicBottom({ prev, next })}
+${allNotes(path, esc(whenText().day))}
 <main>
-  <h1>${esc(ABOUT.heading)}</h1>
-  ${ABOUT.paragraphs.map((p) => `<p class="sticker">${esc(p)}</p>`).join("\n  ")}
-  ${ABOUT.links.length ? `<div class="links">${ABOUT.links.map((l) => `<a class="btn" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
-  <a class="btn solid back" href="/">← back to ${esc(EVENT.title.toLowerCase())}</a>
+${main}
 </main>
+${script}
 ${CLASSIC_JS}
 </body></html>`;
 }

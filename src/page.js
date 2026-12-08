@@ -1,7 +1,8 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicDate, classicBottom, notesList } from "./notes.js";
+import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicDate, classicBottom, allNotes, PLUS_LINK } from "./notes.js";
+import { TEA_HINT } from "./tea.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -211,9 +212,9 @@ ${CLASSIC_CSS}
 </style>
 </head><body class="plain-note classic">
 ${ROUGH_FILTER}
-${classicTop(esc(EVENT.title), `<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>`)}
+${classicTop(esc(EVENT.title), `<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>${PLUS_LINK}`)}
 ${classicBottom({ prev: null, next: "/about" })}
-${notesList([{ title: esc(EVENT.title), href: "/", when: esc(day), current: true }, { title: "about us", href: "/about", when: "about" }])}
+${allNotes("/", esc(day))}
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
@@ -280,7 +281,7 @@ ${notesList([{ title: esc(EVENT.title), href: "/", when: esc(day), current: true
       </form>
       <form class="tea" id="tea-form">
         <label for="tea-text">spill your tea <span>(anonymous)</span></label>
-        <p class="tea-hint">what drama are you bringing? no names, we can't see who sent it. we might post some as sneak peeks.</p>
+        <p class="tea-hint">${esc(TEA_HINT)}</p>
         <textarea id="tea-text" maxlength="280" rows="3" required></textarea>
         <button class="btn" type="submit" id="tea-send">send it</button>
         <p class="tea-hint" id="tea-note" role="status" hidden></p>
