@@ -39,7 +39,7 @@ export const NOTES_CSS = `
   .plain-note .stamp { font-size: 44px; line-height: 1.05; font-weight: 800; text-transform: none; color: #f2f2f7; }
   .plain-note .slip.big { animation: none; margin-top: 18px; }
   .plain-note .tea label { font-size: 20px; font-weight: 700; color: #f2f2f7; text-transform: none; }
-  .plain-note .tea textarea { background: #1c1c1e; color: #f2f2f7; border: 1px solid #3a3a3c; border-radius: 12px; font: 400 17px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  .plain-note .tea textarea, .plain-note .tea input { background: #1c1c1e; color: #f2f2f7; border: 1px solid #3a3a3c; border-radius: 12px; font: 400 17px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
   .plain-note .btn { filter: none; border-radius: 14px; font-size: 18px; font-weight: 600; background: #1c1c1e; color: #f2f2f7; border: 1px solid #3a3a3c; text-transform: none; }
   .plain-note .btn.solid { background: #ffd60a !important; color: #000; border-color: #ffd60a; }
   .plain-note .btn.big { font-size: 24px; font-weight: 700; }
@@ -155,7 +155,7 @@ export const CLASSIC_CSS = `
   .classic .stamp { font-size: 46px; line-height: ${LINE * 2}px; font-weight: 700; color: #33261c; }
   .classic .tea label { font-size: 23px; line-height: ${LINE}px; }
   .classic .tea { gap: 0; }
-  .classic .tea textarea { margin: 6px 0; font: 400 21px/${LINE}px "Marker Felt", "Noteworthy", "Gochi Hand", cursive; color: #33261c; border: 1.5px solid rgba(147,80,44,.55);
+  .classic .tea textarea, .classic .tea input { margin: 6px 0; font: 400 21px/${LINE}px "Marker Felt", "Noteworthy", "Gochi Hand", cursive; color: #33261c; border: 1.5px solid rgba(147,80,44,.55);
     border-radius: 10px; background: rgba(255,255,255,.35); }
   .classic .btn { font-family: var(--hand); font-size: 21px; font-weight: 700; border-radius: 12px; color: #93502c; background: rgba(255,255,255,.3);
     border: 2px solid rgba(147,80,44,.7); text-transform: none; filter: none; }

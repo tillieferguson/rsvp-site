@@ -161,6 +161,17 @@ export function adminApp({ origin }) {
     <article class="card" id="friends"></article>
   </section>
 
+  <section aria-labelledby="h-num">
+    <h2 id="h-num">numbers <small id="num-count"></small></h2>
+    <p class="map-hint">people who asked for a text when the location is set. copy them, then paste into a group text or broadcast list on your phone. delete them all after the night.</p>
+    <div class="tools">
+      <button class="solid" id="num-copy" type="button">copy all numbers</button>
+      <button id="num-copy-going" type="button">copy going only</button>
+      <button id="num-clear" type="button">delete all</button>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>number</th><th>answer</th><th>added</th><th></th></tr></thead><tbody id="num-rows"></tbody></table></div>
+  </section>
+
   <section aria-labelledby="h-tea">
     <h2 id="h-tea">tea <small id="tea-count"></small></h2>
     <p class="map-hint">sent anonymously from the "you're going" screen. only the ones you mark as a sneak peek show up on the invite.</p>
@@ -351,8 +362,36 @@ function render() {
   $("dl-unpinned").textContent = "QR codes without a location (" + unpinned.length + ")";
   renderFriends();
   renderTea();
+  renderNumbers();
   renderOther();
 }
+
+function renderNumbers() {
+  const ns = DATA.numbers || [];
+  const going = ns.filter((n) => n.status === "going").length;
+  $("num-count").textContent = ns.length ? ns.length + (ns.length === 1 ? " number" : " numbers") + " · " + going + " going" : "";
+  $("num-rows").replaceChildren(...(ns.length ? ns.map((n) => {
+    const del = h("button", { type: "button" }, "remove");
+    del.addEventListener("click", async () => { await fetch("/admin/api/numbers/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: n.phone }) }); toast("removed"); load(); });
+    return h("tr", {}, h("td", {}, n.phone), h("td", {}, n.status), h("td", {}, new Date(n.ts).toLocaleDateString([], { month: "short", day: "numeric" })), h("td", {}, del));
+  }) : [h("tr", {}, h("td", { colspan: "4" }, "no numbers yet. they show up here when people ask for a location text."))]));
+}
+async function copyNumbers(onlyGoing) {
+  const ns = (DATA.numbers || []).filter((n) => !onlyGoing || n.status === "going").map((n) => n.phone);
+  if (!ns.length) return toast("no numbers to copy yet");
+  try { await navigator.clipboard.writeText(ns.join(", ")); toast("copied " + ns.length + (ns.length === 1 ? " number" : " numbers")); }
+  catch { toast("couldn't copy. select them in the table."); }
+}
+$("num-copy").addEventListener("click", () => copyNumbers(false));
+$("num-copy-going").addEventListener("click", () => copyNumbers(true));
+(() => {
+  const b = $("num-clear"); let armed = false;
+  b.addEventListener("click", async () => {
+    if (!armed) { armed = true; b.textContent = "tap again to delete all"; setTimeout(() => { armed = false; b.textContent = "delete all"; }, 3000); return; }
+    await fetch("/admin/api/numbers/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) });
+    armed = false; b.textContent = "delete all"; toast("all numbers deleted"); load();
+  });
+})();
 
 function renderTea() {
   const tea = DATA.tea || [];
