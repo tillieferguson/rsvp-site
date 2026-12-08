@@ -1,7 +1,7 @@
 import { EVENT } from "./event.js";
 import { esc, googleCalLink, whenText } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
-import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_BOTTOM, CLASSIC_JS, classicTop, classicDate } from "./notes.js";
+import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicDate, classicBottom, notesList } from "./notes.js";
 
 // The page's words. Edit freely.
 const COPY = {
@@ -212,7 +212,8 @@ ${CLASSIC_CSS}
 </head><body class="plain-note classic">
 ${ROUGH_FILTER}
 ${classicTop(esc(EVENT.title), `<a class="secret" id="secret" href="/about" aria-label="about us">${QUESTION_MARK}</a>`)}
-${CLASSIC_BOTTOM}
+${classicBottom({ prev: null, next: "/about" })}
+${notesList([{ title: esc(EVENT.title), href: "/", when: esc(day), current: true }, { title: "about us", href: "/about", when: "about" }])}
 <main>
   <section class="view" id="landing" ${answered ? "hidden" : ""}>
     <div class="hero">
@@ -319,6 +320,14 @@ ${CLASSIC_BOTTOM}
     b.disabled = false; if (b.textContent === "…") b.textContent = "never mind, i can't come";
   });
   $("see-invite").addEventListener("click", () => show(null));
+  window.onNoteTrash = () => {
+    if ($("going").hidden) return false;
+    window.noteSay("take back your RSVP?", [
+      { label: "yes, take it back", yes: true, run: () => $("never-mind").click() },
+      { label: "keep it" },
+    ]);
+    return true;
+  };
   $("tea-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("tea-send"), note = $("tea-note"), box = $("tea-text");
