@@ -43,6 +43,8 @@ const COLLAGE = [
 const question = (i, side, deg) => `<p class="sticker q ${side}" style="transform:rotate(${deg}deg)">${esc(COPY.questions[i])}</p>`;
 const pair = (a, aw, ar, b, bw, br) =>
   `<div class="pair" aria-hidden="true"><img src="${cut(a)}" alt="" style="width:${aw}%; transform:rotate(${ar}deg)"><img src="${cut(b)}" alt="" style="width:${bw}%; transform:rotate(${br}deg)"></div>`;
+const quickIn = (label, side, deg) =>
+  `<button class="btn solid rsvp quick ${side}" type="button" data-status="going" style="transform:rotate(${deg}deg)">${label}</button>`;
 const mob = (n, style) => `<img class="mob" src="${cut(n)}" alt="" aria-hidden="true" style="${style}">`;
 
 const cut = (n) => `/cutouts/${n}.png`;
@@ -229,11 +231,13 @@ ${allNotes("/", esc(day))}
           </div>
           <img class="mob scissors" src="${cut("scissors")}" alt="" aria-hidden="true">
         </div>
+        ${quickIn("i'm in →", "l", -1.5)}
       </div>
     </div>
     <div class="pitch">
       <p class="sticker lead">${esc(COPY.lead)}</p>
       <p class="sticker">${esc(COPY.gather)}</p>
+      ${quickIn("count me in", "r", 1.5)}
       ${pair("pleading", 38, -4, "fajitas", 30, 4)}
       ${question(0, "r", 1.6)}
       ${mob("lesbian", "width:34%; align-self:flex-start; margin-left:6%; transform:rotate(-4deg)")}
@@ -241,11 +245,13 @@ ${allNotes("/", esc(day))}
       ${pair("stool", 36, 3, "heart", 42, -3)}
       ${question(2, "r", -.8)}
       ${pair("talking", 52, -3, "totem", 24, 4)}
+      ${quickIn("ok fine, i'm in", "l", -2)}
       ${question(3, "l", 1.8)}
       ${mob("couch", "width:58%; align-self:flex-end; margin-right:4%; transform:rotate(-2deg)")}
       ${question(4, "l", -1.5)}
       ${pair("masochist", 38, -3, "neck", 34, 3)}
       <p class="sticker">${esc(COPY.write)}</p>
+      ${quickIn("save me a seat", "r", 1.2)}
       ${pair("cancelled", 38, -3, "lesbianant", 34, 4)}
       <p class="sticker pull">${esc(COPY.pull)}</p>
       ${pair("fight", 44, 2, "worse", 46, -2)}

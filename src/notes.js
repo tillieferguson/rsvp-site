@@ -167,6 +167,9 @@ export const CLASSIC_CSS = `
   .classic .btn.solid { color: #fff8e0 !important; border-color: #3e2516 !important; text-shadow: 0 -1px 0 rgba(0,0,0,.45);
     background: ${DARK_GRAIN}, linear-gradient(#86593f, #5e3b27 55%, #4a2d1d) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
   .classic .btn.big { font-size: 28px; }
+  .classic .btn.quick { display: inline-block; width: auto !important; align-self: flex-start; justify-self: start; margin: 4px 0;
+    padding: 8px 18px; min-height: 44px; font-size: 20px; line-height: 1.2; border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 4px rgba(60,35,20,.25); }
+  .classic .btn.quick.r { align-self: flex-end; justify-self: end; }
   .classic .btn.back { border-style: dashed; }
   .classic main > h1 { background: none; filter: none; transform: none; padding: 0; box-shadow: none; font-size: 23px; line-height: ${LINE}px; text-transform: none; }
   .classic a.btn { font-family: var(--hand); color: #93502c; background: rgba(255,255,255,.3); border: 2px solid rgba(147,80,44,.7); }
