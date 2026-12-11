@@ -25,6 +25,14 @@ export const previewMeta = (origin, title, description) => [
   `<meta name="twitter:image" content="${esc(origin)}/preview.jpg">`,
 ].join("\n");
 
+// EVENT.where as HTML, with the venue name linked to the map.
+export function whereHtml() {
+  const where = esc(EVENT.where);
+  if (!EVENT.venue || !EVENT.map) return where;
+  const venue = esc(EVENT.venue);
+  return where.replace(venue, `<a class="venue" href="${esc(EVENT.map)}" target="_blank" rel="noopener">${venue}</a>`);
+}
+
 export const slugify = (s) =>
   String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
@@ -51,7 +59,7 @@ export function googleCalLink() {
     action: "TEMPLATE",
     text: EVENT.title,
     dates: `${icsStamp(localToDate(EVENT.start))}/${icsStamp(localToDate(EVENT.end))}`,
-    details: [EVENT.tagline, EVENT.details].filter(Boolean).join("\n\n"),
+    details: [EVENT.tagline, EVENT.details, EVENT.map].filter(Boolean).join("\n\n"),
     location: EVENT.where,
   });
   return `https://calendar.google.com/calendar/render?${q}`;
@@ -65,7 +73,8 @@ export function ics(host) {
     `UID:${start}@${e(host)}`, `DTSTAMP:${icsStamp(new Date())}`,
     `DTSTART:${start}`, `DTEND:${icsStamp(localToDate(EVENT.end))}`,
     `SUMMARY:${e(EVENT.title)}`, `LOCATION:${e(EVENT.where)}`,
-    `DESCRIPTION:${e([EVENT.tagline, EVENT.details].filter(Boolean).join("\n\n"))}`,
+    `DESCRIPTION:${e([EVENT.tagline, EVENT.details, EVENT.map].filter(Boolean).join("\n\n"))}`,
+    ...(EVENT.map ? [`URL:${EVENT.map}`] : []),
     "END:VEVENT", "END:VCALENDAR", "",
   ].join("\r\n");
 }

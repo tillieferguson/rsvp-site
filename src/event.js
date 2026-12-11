@@ -8,6 +8,8 @@ export const EVENT = {
   start: "2027-01-14T20:00:00",             // local time, 24h
   end: "2027-01-14T23:30:00",
   timezone: "America/New_York",             // IANA zone, e.g. America/Los_Angeles
-  where: "brooklyn · location tbd",
+  where: "brooklyn · Saturn Road",
+  venue: "Saturn Road",                     // linked to the map wherever "where" is shown
+  map: "https://maps.app.goo.gl/UGZa3BSd2hX8tgKk6?g_st=ic",
   details: "free.",                            // optional extra line on the "you're going" note and in the calendar
 };
