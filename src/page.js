@@ -1,5 +1,5 @@
 import { EVENT } from "./event.js";
-import { esc, googleCalLink, whenText, previewMeta } from "./util.js";
+import { esc, googleCalLink, whenText, previewMeta, whereHtml } from "./util.js";
 import { INK_BG, ROUGH_FILTER } from "./texture.js";
 import { NOTES_CSS, noteHead, CLASSIC_CSS, CLASSIC_COLOR, CLASSIC_JS, classicTop, classicDate, classicBottom, allNotes, PLUS_LINK } from "./notes.js";
 import { TEA_HINT } from "./tea.js";
@@ -227,7 +227,7 @@ ${allNotes("/", esc(day))}
         <div class="dated">
           <div class="slip">
             <p><b>${esc(day)}</b> · ${esc(time)}</p>
-            <p>${esc(EVENT.where)}</p>
+            <p>${whereHtml()}</p>
           </div>
           <img class="mob scissors" src="${cut("scissors")}" alt="" aria-hidden="true">
         </div>
@@ -272,7 +272,7 @@ ${allNotes("/", esc(day))}
     <div class="content">
       <div class="kicker">${esc(EVENT.title)} · ${esc(day)} · ${esc(time)}</div>
       <div class="slip big"><span class="stamp" id="stamp">${status === "maybe" ? "you're a<br>maybe." : "you're<br>going."}</span></div>
-      <p class="tag">${EVENT.details ? esc(EVENT.details) + "<br>" : ""}${esc(EVENT.where)}</p>
+      <p class="tag">${EVENT.details ? esc(EVENT.details) + "<br>" : ""}${whereHtml()}</p>
       <div class="grow"></div>
       <div class="cal">
         <a class="btn solid" href="${esc(googleCalLink())}" target="_blank" rel="noopener">+ google calendar</a>
