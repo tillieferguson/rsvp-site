@@ -279,10 +279,10 @@ ${allNotes("/", esc(day))}
         <a class="btn" href="/event.ics">+ apple / other calendar</a>
       </div>
       <form class="tea num" id="num-form">
-        <label for="num-text">want the location?</label>
-        <p class="tea-hint">leave your number and we'll text you when it's set. it's only for location updates, and we delete them after the night.</p>
+        <label for="num-text">heads up, the spot might change</label>
+        <p class="tea-hint">depending on interest we might have to move it. leave your number and we'll text you the final spot. it's only for location updates, and we delete them after the night.</p>
         <input id="num-text" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="your number" value="${esc(phone)}" required>
-        <button class="btn solid" type="submit" id="num-send">${phone ? "update my number" : "text me the location"}</button>
+        <button class="btn solid" type="submit" id="num-send">${phone ? "update my number" : "text me the final spot"}</button>
         <button class="btn back" type="button" id="num-remove" ${phone ? "" : "hidden"}>remove my number</button>
         <p class="tea-hint" id="num-note" role="status" ${phone ? "" : "hidden"}>${phone ? "you're on the list for a location text." : ""}</p>
       </form>
@@ -338,7 +338,7 @@ ${allNotes("/", esc(day))}
   });
   $("see-invite").addEventListener("click", () => show(null));
   function numReset(note) {
-    $("num-send").textContent = "text me the location"; $("num-remove").hidden = true;
+    $("num-send").textContent = "text me the final spot"; $("num-remove").hidden = true;
     $("num-note").textContent = note; $("num-note").hidden = !note;
     if (window.snapLines) snapLines();
   }
@@ -349,9 +349,9 @@ ${allNotes("/", esc(day))}
     try {
       const r = await fetch("/number", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: box.value }) });
       const out = await r.json().catch(() => ({}));
-      if (!r.ok) { note.textContent = out.error || "didn't go through. try again?"; btn.textContent = $("num-remove").hidden ? "text me the location" : "update my number"; }
-      else { note.textContent = "got it. we'll text you the location."; btn.textContent = "update my number"; $("num-remove").hidden = false; }
-    } catch { note.textContent = "didn't go through. try again?"; btn.textContent = "text me the location"; }
+      if (!r.ok) { note.textContent = out.error || "didn't go through. try again?"; btn.textContent = $("num-remove").hidden ? "text me the final spot" : "update my number"; }
+      else { note.textContent = "got it. we'll text you the final spot."; btn.textContent = "update my number"; $("num-remove").hidden = false; }
+    } catch { note.textContent = "didn't go through. try again?"; btn.textContent = "text me the final spot"; }
     note.hidden = false; btn.disabled = false;
     if (window.snapLines) snapLines();
   });
